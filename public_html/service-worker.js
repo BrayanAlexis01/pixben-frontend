@@ -1,6 +1,6 @@
 "use strict";
 
-const VERSION = "pixben-pwa-v24";
+const VERSION = "pixben-pwa-v25";
 const CACHE_ESTATICO = `${VERSION}-static`;
 const CACHE_PAGINAS = `${VERSION}-pages`;
 const CACHE_IMAGENES = `${VERSION}-images`;
@@ -126,7 +126,7 @@ self.addEventListener("fetch", (event) => {
     // Pedidos y pantallas de cuenta nunca deben servirse desde caché de páginas:
     // evita mostrar una interfaz antigua o datos privados después de actualizar.
     if (request.mode === "navigate" &&
-        ["/htmls/mis-pedidos.html", "/htmls/perfil.html", "/htmls/historial.html", "/htmls/favoritos.html"].includes(url.pathname)) {
+        ["/htmls/admin.html", "/htmls/mis-pedidos.html", "/htmls/perfil.html", "/htmls/historial.html", "/htmls/favoritos.html"].includes(url.pathname)) {
         event.respondWith((async () => {
             try {
                 return await fetch(request, {cache: "no-store"});

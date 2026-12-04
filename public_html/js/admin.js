@@ -44,6 +44,8 @@ function configurarTabs() {
             document.getElementById(boton.dataset.seccion).classList.add("seccion-activa");
             if (boton.dataset.seccion === "seccionAnalitica") cargarAnalitica();
             if (boton.dataset.seccion === "seccionReportes") cargarReportes();
+            if (boton.dataset.seccion === "seccionMonitoreo") cargarMonitoreo();
+
         });
     });
 }
@@ -60,6 +62,8 @@ function configurarNavegacionDirecta() {
 }
 
 function configurarEventos() {
+    document.getElementById("btnRecargarMonitoreo")
+    ?.addEventListener("click", cargarMonitoreo);
     document.getElementById("categoria").addEventListener("change", actualizarAyudaCategoria);
     inputImagenes.addEventListener("change", actualizarPrevisualizacion);
     document.getElementById("btnAgregarColor").addEventListener("click", () => agregarFilaColor());
@@ -1351,5 +1355,175 @@ async function exportarCatalogoXlsx() {
     } finally {
         boton.disabled = false;
         boton.innerHTML = anterior;
+    }
+}
+
+
+
+async function cargarMonitoreo() {
+    const estado = document.getElementById("estadoMonitoreo");
+    const boton = document.getElementById("btnRecargarMonitoreo");
+
+const campos = [
+    "monitorBackend", "monitorCpu", "monitorMemoria",
+    "monitorUptime", "monitorSolicitudes",
+    "monitorErrores", "monitorTiempo",
+    "monitorSql", "monitorMongo", "monitorGeneral"
+];
+
+    if (boton.disabled) return;
+
+    boton.disabled = true;
+    estado.textContent = "Consultando métricas...";
+
+    const mostrar = (id, valor) => {
+        document.getElementById(id).textContent = valor;
+    };
+
+    const formato = (valor, unidad = "") =>
+        valor == null ? "No disponible" : `${valor}${unidad}`;
+
+    try {
+        const respuesta = await fetchConSesion(
+            `${API_URL}/admin/monitoreo`,
+            {cache: "no-store"}
+        );
+
+        if (!respuesta.ok) {
+            throw new Error(
+                `No se pudo consultar el monitoreo (${respuesta.status})`
+            );
+        }
+
+        const datos = await respuesta.json();
+const mostrarEstado = (id, valor) => {
+    const elemento = document.getElementById(id);
+
+    const estados = {
+        UP: "Operativo",
+        DOWN: "Sin conexión",
+        DEGRADED: "Degradado",
+        OUT_OF_SERVICE: "Fuera de servicio",
+        UNKNOWN: "Desconocido"
+    };
+
+    elemento.textContent = estados[valor] || "Desconocido";
+
+    elemento.style.color =
+        valor === "UP" ? "#15803d" :
+        valor === "DOWN" || valor === "OUT_OF_SERVICE"
+            ? "#dc2626" : "#b45309";
+};
+
+mostrarEstado("monitorSql", datos.estadoSql);
+mostrarEstado("monitorMongo", datos.estadoMongoDB);
+mostrarEstado("monitorGeneral", datos.estadoGeneral);
+mostrarAlertasMonitoreo(datos);
+        const segundos = datos.uptimeSegundos;
+        const horas = Math.floor(segundos / 3600);
+        const minutos = Math.floor((segundos % 3600) / 60);
+
+        mostrar("monitorBackend",
+            datos.estadoBackend === "UP" ? "Operativo" : "No disponible");
+
+        mostrar("monitorCpu",
+            formato(datos.cpuPorcentaje, " %"));
+
+        mostrar("monitorMemoria",
+            formato(datos.memoriaUsadaMB, " MB"));
+
+        mostrar("monitorUptime",
+            `${horas}h ${minutos}m`);
+
+        mostrar("monitorSolicitudes",
+            formato(datos.solicitudesTotales));
+
+        mostrar("monitorErrores",
+            formato(datos.erroresServidor));
+
+        mostrar("monitorTiempo",
+            formato(datos.tiempoPromedioMs, " ms"));
+
+        estado.textContent = "Última actualización: "
+            + new Date(datos.fecha).toLocaleString("es-PE");
+
+} catch (error) {
+    campos.forEach(id => mostrar(id, "--"));
+    estado.textContent = error.message;
+
+    document.getElementById("alertasMonitoreo").textContent =
+        "No se pudo actualizar el estado del sistema.";
+
+} finally {
+    boton.disabled = false;
+}
+}
+
+function mostrarAlertasMonitoreo(datos) {
+    const contenedor = document.getElementById("alertasMonitoreo");
+
+    contenedor.replaceChildren();
+
+    function agregar(mensaje, color, fondo) {
+        const alerta = document.createElement("div");
+
+        alerta.textContent = mensaje;
+        alerta.style.color = color;
+        alerta.style.backgroundColor = fondo;
+        alerta.style.padding = "12px 16px";
+        alerta.style.borderRadius = "8px";
+        alerta.style.marginBottom = "8px";
+        alerta.style.fontWeight = "500";
+
+        contenedor.appendChild(alerta);
+    }
+
+    if (datos.estadoMongoDB !== "UP") {
+        agregar(
+            "MongoDB no está operativo. Estado: "
+                + (datos.estadoMongoDB || "UNKNOWN"),
+            "#b91c1c", "#fef2f2"
+        );
+    }
+
+    if (datos.estadoSql !== "UP") {
+        agregar(
+            "La base de datos SQL no está operativa.",
+            "#b91c1c", "#fef2f2"
+        );
+    }
+
+    if (datos.estadoGeneral === "DEGRADED") {
+        agregar(
+            "Sistema degradado: revisar las dependencias.",
+            "#b45309", "#fffbeb"
+        );
+    }
+
+    const total = datos.solicitudesTotales;
+    const errores = datos.erroresServidor;
+
+    if (total >= 20 && errores / total >= 0.10) {
+        const porcentaje = (errores / total * 100).toFixed(2);
+
+        agregar(
+            "Tasa acumulada de errores HTTP elevada: "
+                + porcentaje + "%",
+            "#b45309", "#fffbeb"
+        );
+    }
+
+    if (datos.estadoSql === "UP") {
+        agregar(
+            "Base de datos SQL operativa.",
+            "#15803d", "#f0fdf4"
+        );
+    }
+
+    if (datos.estadoGeneral === "UP") {
+        agregar(
+            "Todas las dependencias están operativas.",
+            "#15803d", "#f0fdf4"
+        );
     }
 }
