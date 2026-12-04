@@ -60,6 +60,11 @@
         <button role="tab" aria-selected="false" aria-controls="seccionMensajes" data-seccion="seccionMensajes"><i class="fa-solid fa-envelope"></i> Mensajes <span id="contadorMensajes" class="badge">0</span></button>
         <button role="tab" aria-selected="false" aria-controls="seccionReclamos" data-seccion="seccionReclamos"><i class="fa-solid fa-book-open"></i> Reclamos <span id="contadorReclamos" class="badge">0</span></button>
         <button role="tab" aria-selected="false" aria-controls="seccionAnalitica" data-seccion="seccionAnalitica"><i class="fa-solid fa-chart-line"></i> Analítica</button>
+        <button role="tab" aria-selected="false"
+        aria-controls="seccionMonitoreo"
+        data-seccion="seccionMonitoreo">
+    <i class="fa-solid fa-server"></i> Monitoreo
+</button>
     </div>
 
     <section id="seccionProductos" class="admin-seccion seccion-activa" role="tabpanel">
@@ -218,6 +223,94 @@
         </div>
         <p id="estadoAnalitica" class="nota-privacidad"></p>
     </section>
+
+<section id="seccionMonitoreo" class="admin-seccion"
+         role="tabpanel" aria-label="Monitoreo del sistema">
+
+    <div class="encabezado-seccion">
+        <div>
+            <h2>Monitoreo del sistema</h2>
+            <p>Estado y rendimiento del backend de PixBen.</p>
+        </div>
+        <button id="btnRecargarMonitoreo"
+                class="btn-secundario" type="button">
+            <i class="fa-solid fa-rotate"></i> Actualizar
+        </button>
+    </div>
+
+    <div class="metricas-admin">
+        <article>
+            <i class="fa-solid fa-server"></i>
+            <span>Estado del backend</span>
+            <strong id="monitorBackend">--</strong>
+        </article>
+
+        <article>
+            <i class="fa-solid fa-microchip"></i>
+            <span>CPU del proceso</span>
+            <strong id="monitorCpu">--</strong>
+        </article>
+
+        <article>
+            <i class="fa-solid fa-memory"></i>
+            <span>Memoria heap utilizada</span>
+            <strong id="monitorMemoria">--</strong>
+        </article>
+
+        <article>
+            <i class="fa-solid fa-clock"></i>
+            <span>Tiempo de actividad</span>
+            <strong id="monitorUptime">--</strong>
+        </article>
+
+        <article>
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Solicitudes HTTP</span>
+            <strong id="monitorSolicitudes">--</strong>
+        </article>
+
+        <article>
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>Errores del servidor</span>
+            <strong id="monitorErrores">--</strong>
+        </article>
+
+ <article>
+    <i class="fa-solid fa-gauge-high"></i>
+    <span>Tiempo promedio</span>
+    <strong id="monitorTiempo">--</strong>
+</article>
+
+<article>
+    <i class="fa-solid fa-database"></i>
+    <span>Base de datos SQL</span>
+    <strong id="monitorSql">--</strong>
+</article>
+
+<article>
+    <i class="fa-solid fa-database"></i>
+    <span>MongoDB</span>
+    <strong id="monitorMongo">--</strong>
+</article>
+
+<article>
+    <i class="fa-solid fa-shield-halved"></i>
+    <span>Estado general</span>
+    <strong id="monitorGeneral">--</strong>
+</article>
+    </div>
+<div id="panelAlertasMonitoreo">
+    <h3>Alertas del sistema</h3>
+    <div id="alertasMonitoreo" aria-live="polite">
+        Consultando estado del sistema...
+    </div>
+</div>
+    <p id="estadoMonitoreo" class="nota-privacidad"
+       aria-live="polite">
+        Consulta las métricas actuales del servidor.
+    </p>
+</section>
+
 </main>
 <div id="modalVistaProductoAdmin" class="modal-admin-producto" hidden>
     <div class="modal-admin-fondo" data-cerrar-preview></div>
@@ -231,7 +324,7 @@
 
 <script src="../js/config.js?v=20"></script>
 <script src="../js/analitica.js?v=3"></script>
-<script src="../js/admin.js?v=22"></script>
+<script src="../js/admin.js?v=23"></script>
 <script src="../js/responsive-menu.js?v=4"></script>
 <script src="../js/accessibility.js?v=3"></script>
 </body>

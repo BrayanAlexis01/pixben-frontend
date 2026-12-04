@@ -1,4 +1,6 @@
-const API_URL = "https://pixben-backend.onrender.com";
+const API_URL = ["127.0.0.1", "localhost"].includes(location.hostname)
+    ? "http://127.0.0.1:8081"
+    : "https://pixben-backend.onrender.com";
 const IMAGEN_FALLBACK = "/imagensponsor/polo-ocean.webp";
 const PIXBEN_WHATSAPP_MAYOR = "51921491541";
 
