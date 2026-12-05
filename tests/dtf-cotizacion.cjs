@@ -1,0 +1,13 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+const ctx = vm.createContext({});
+new vm.Script(fs.readFileSync("public_html/js/dtf-galeria.js", "utf8")).runInContext(ctx);
+const mensaje = vm.runInContext('mensajeCotizacionDtfPixBen([["stitch", "Stitch y Angel"], ["kitty", "Hello Kitty"]])', ctx);
+assert.match(mensaje, /DTF-STITCH/);
+assert.match(mensaje, /DTF-KITTY/);
+assert.ok(mensaje.includes("https://pixben.netlify.app/assets/dtf/stitch.webp"));
+assert.ok(mensaje.includes("https://pixben.netlify.app/assets/dtf/kitty.webp"));
+assert.ok(!mensaje.includes("propio diseño"));
+assert.match(vm.runInContext("mensajeCotizacionDtfPixBen([])", ctx), /propio diseño/);
+console.log("PASS: cotización DTF personalizada y diseño propio");
