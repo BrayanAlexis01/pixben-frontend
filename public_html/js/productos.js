@@ -524,6 +524,7 @@ function renderizarCatalogo() {
         const categoria = categoriaPublicaPixBen(producto.categoria) || "Sin categoría";
 
         if (producto.esServicioCotizable) {
+            if (producto.tipoServicio === "dtf") return renderizarTarjetaDtfPixBen(producto, categoria);
             const icono = producto.tipoServicio === "dtf" ? "fa-layer-group" : "fa-bag-shopping";
             const etiqueta = producto.tipoServicio === "dtf" ? "Venta por metro" : "Cotización por mayor";
             return `
@@ -569,6 +570,10 @@ function renderizarCatalogo() {
     }).join("");
 
     elementosCatalogo.grid.querySelectorAll(".producto").forEach(tarjeta => {
+        if (tarjeta.classList.contains("producto-dtf")) {
+            configurarTarjetaDtfPixBen(tarjeta);
+            return;
+        }
         const abrir = () => {
             if (tarjeta.dataset.servicio) {
                 consultarServicioPixBen(tarjeta.dataset.servicio);
