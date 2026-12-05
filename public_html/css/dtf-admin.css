@@ -1,0 +1,8 @@
+#gestionDtfAdmin[hidden],#formProducto[hidden],#dtfVista[hidden]{display:none!important}
+#gestionDtfAdmin{padding-top:8px}#dtfVista{max-width:180px;max-height:220px;object-fit:contain;margin-top:8px;border-radius:8px;border:1px solid #ddd}
+#dtfListaAdmin{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
+.dtf-admin-card{display:flex;flex-direction:column;gap:8px;border:1px solid #ddd;border-radius:12px;padding:10px;min-width:0}
+.dtf-admin-card img{width:100%;height:190px;object-fit:contain;background:white;border-radius:8px}
+.dtf-admin-card strong,.dtf-admin-card small{overflow-wrap:anywhere}.dtf-admin-acciones{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.dtf-admin-acciones button{font-size:12px;padding:8px 10px}#dtfEstado{margin:14px 0;color:#166534}#dtfEstado.dtf-error{color:#b91c1c}
+@media(max-width:540px){#dtfListaAdmin{grid-template-columns:repeat(2,minmax(0,1fr))}.dtf-admin-card img{height:150px}.dtf-admin-acciones button{flex:1}}

@@ -9,12 +9,53 @@ const DTF_MUESTRAS_PIXBEN = [
 ];
 const DTF_RUTA_PIXBEN = "../assets/dtf/";
 
+let dtfCatalogoCache = null;
+let dtfCatalogoFecha = 0;
+let dtfConsulta = null;
+function urlDtfValida(valor) {
+    try {
+        const u = new URL(valor);
+        return u.protocol === "https:" && !u.username && !u.password &&
+            (u.hostname === "res.cloudinary.com" && u.pathname.includes("/image/upload/") ||
+             u.hostname === "pixben.netlify.app" && u.pathname.startsWith("/assets/dtf/")) &&
+            u.pathname.endsWith(".webp");
+    } catch { return false; }
+}
+async function cargarLaminasDtfPixBen() {
+    if (dtfCatalogoCache !== null && Date.now() - dtfCatalogoFecha < 60000) return dtfCatalogoCache;
+    if (!dtfConsulta) {
+        dtfConsulta = (async () => {
+            const controlador = new AbortController();
+            const timeout = setTimeout(() => controlador.abort(), 10000);
+            let respuesta;
+            try { respuesta = await fetch(API_URL + "/dtf/laminas", {signal: controlador.signal}); }
+            finally { clearTimeout(timeout); }
+            if (respuesta.status === 404) {
+                dtfCatalogoCache = DTF_MUESTRAS_PIXBEN.map(([id, nombre]) => [id, nombre,
+                    "https://pixben.netlify.app/assets/dtf/" + id + ".webp",
+                    "https://pixben.netlify.app/assets/dtf/" + id + "-mini.webp"]);
+                dtfCatalogoFecha = Date.now();
+                return dtfCatalogoCache;
+            }
+            if (!respuesta.ok) throw new Error("No se pudo cargar la galería");
+            const datos = await respuesta.json();
+            if (!Array.isArray(datos)) throw new Error("Galería inválida");
+            dtfCatalogoCache = datos.filter(d => d.visible === true && /^[a-z0-9-]+$/.test(d.id) &&
+                typeof d.nombre === "string" && urlDtfValida(d.imagen) && urlDtfValida(d.miniatura))
+                .map(d => [d.id, d.nombre, d.imagen, d.miniatura]);
+            dtfCatalogoFecha = Date.now();
+            return dtfCatalogoCache;
+        })().finally(() => {dtfConsulta = null;});
+    }
+    return dtfConsulta;
+}
+
 function renderizarTarjetaDtfPixBen(producto, categoria) {
     return `<article class="producto producto-servicio producto-dtf">
         <button type="button" class="producto-imagen-contenedor dtf-portada" data-dtf-abrir aria-label="Ver ejemplos de diseños DTF">
             <span class="badge-destacado">Venta por metro</span>
             <img src="${DTF_RUTA_PIXBEN}portada.webp" alt="Ejemplos de láminas para impresión textil DTF" loading="lazy" decoding="async" width="660" height="420">
-            <span class="dtf-portada-texto"><i class="fa-solid fa-images" aria-hidden="true"></i> ${DTF_MUESTRAS_PIXBEN.length} láminas de ejemplo</span>
+            <span class="dtf-portada-texto"><i class="fa-solid fa-images" aria-hidden="true"></i> Ver láminas de ejemplo</span>
         </button>
         <div class="producto-info">
             <span class="producto-categoria">${escaparHtmlSeguro(categoria)}</span>
@@ -30,41 +71,49 @@ function renderizarTarjetaDtfPixBen(producto, categoria) {
 function mensajeCotizacionDtfPixBen(seleccion) {
     if (!seleccion.length) return "Hola, vengo de PixBen. Quisiera cotizar Film DTF Premium por metro con mi propio diseño. ¿Me indican el precio y cómo enviar mi archivo?";
     return "Hola, vengo de PixBen. Quisiera cotizar Film DTF Premium por metro con estas referencias:\n\n" +
-        seleccion.map(([archivo, nombre]) => `• ${nombre} (DTF-${archivo.toUpperCase()})\nhttps://pixben.netlify.app/assets/dtf/${archivo}.webp`).join("\n\n") +
+        seleccion.map(([archivo, nombre, imagen]) => `• ${nombre} (DTF-${archivo.toUpperCase()})\n${imagen || `https://pixben.netlify.app/assets/dtf/${archivo}.webp`}`).join("\n\n") +
         "\n\n¿Me pueden indicar el precio, metraje necesario y opciones de impresión?";
 }
 
-function abrirGaleriaDtfPixBen(origen) {
+async function abrirGaleriaDtfPixBen(origen) {
     let dialogo = document.getElementById("galeriaDtfPixBen");
+    if (dialogo?.open || origen.disabled) return;
     if (!dialogo) {
         dialogo = document.createElement("dialog");
         dialogo.id = "galeriaDtfPixBen";
         dialogo.className = "dtf-dialogo";
         dialogo.setAttribute("aria-labelledby", "dtfTituloPixBen");
+        dialogo.innerHTML = `<div class="dtf-dialogo-cabecera"><h2 id="dtfTituloPixBen">Film DTF Premium</h2><button type="button" class="dtf-cerrar" aria-label="Cerrar">✕</button></div><p role="status">Cargando láminas…</p>`;
+        document.body.appendChild(dialogo);
+        dialogo.querySelector("button").onclick = () => dialogo.close();
+        dialogo.addEventListener("close", () => {dialogo.remove(); if (origen?.isConnected) origen.focus();}, {once:true});
+        dialogo.showModal();
+        let laminas = [], errorCarga = false;
+        try { laminas = await cargarLaminasDtfPixBen(); } catch { errorCarga = true; }
+        if (!dialogo.open || !dialogo.isConnected) return;
         dialogo.innerHTML = `<div class="dtf-dialogo-cabecera">
             <div><span class="dtf-eyebrow">IMPRESIÓN TEXTIL · POR METRO</span><h2 id="dtfTituloPixBen">Film DTF Premium</h2></div>
             <button type="button" class="dtf-cerrar" aria-label="Cerrar galería" autofocus>✕</button>
         </div>
         <p class="dtf-intro">Selecciona las láminas que te gustan para solicitar una cotización. Puedes ampliar cada imagen y comentar por WhatsApp qué diseños específicos deseas imprimir.</p>
-        <div class="dtf-cuadricula">${DTF_MUESTRAS_PIXBEN.map(([archivo, nombre]) => `<article class="dtf-lamina">
-            <a class="dtf-ampliar" href="${DTF_RUTA_PIXBEN}${archivo}.webp" target="_blank" rel="noopener noreferrer" aria-label="Ampliar ${escaparHtmlSeguro(nombre)} (nueva pestaña)">
-                <img src="${DTF_RUTA_PIXBEN}${archivo}-mini.webp" alt="Lámina de ejemplo: ${escaparHtmlSeguro(nombre)}" loading="lazy" decoding="async">
+        <div class="dtf-cuadricula">${laminas.map(([archivo, nombre, imagen, miniatura]) => `<article class="dtf-lamina">
+            <a class="dtf-ampliar" href="${escaparHtmlSeguro(imagen)}" target="_blank" rel="noopener noreferrer" aria-label="Ampliar ${escaparHtmlSeguro(nombre)} (nueva pestaña)">
+                <img src="${escaparHtmlSeguro(miniatura)}" alt="Lámina de ejemplo: ${escaparHtmlSeguro(nombre)}" loading="lazy" decoding="async">
                 <span>${escaparHtmlSeguro(nombre)} <i class="fa-solid fa-expand" aria-hidden="true"></i></span>
             </a>
             <label class="dtf-elegir"><input type="checkbox" data-dtf-elegir value="${escaparHtmlSeguro(archivo)}"><span>Seleccionar lámina</span></label>
-        </article>`).join("")}</div>
+        </article>`).join("")}${laminas.length ? "" : `<p role="status">${errorCarga ? "No pudimos cargar las láminas. Cierra y vuelve a abrir la galería, o cotiza con tu propio diseño." : "No hay láminas visibles por ahora. Puedes cotizar con tu propio diseño."}</p>`}</div>
         <div class="dtf-dialogo-pie">
             <div class="dtf-seleccion-info"><strong data-dtf-contador role="status" aria-live="polite">0 láminas seleccionadas</strong><button type="button" class="dtf-limpiar" data-dtf-limpiar disabled>Limpiar selección</button></div>
             <div class="dtf-acciones"><button type="button" class="btn-cotizar-servicio dtf-cotizar" data-dtf-enviar disabled><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Cotizar selección</button>
             <button type="button" class="dtf-propio" data-dtf-propio>Tengo mi propio diseño</button></div>
         </div>`;
-        document.body.appendChild(dialogo);
         const opciones = [...dialogo.querySelectorAll("[data-dtf-elegir]")];
         const enviar = dialogo.querySelector("[data-dtf-enviar]");
         const limpiar = dialogo.querySelector("[data-dtf-limpiar]");
         const obtenerSeleccion = () => {
             const elegidas = new Set(opciones.filter(opcion => opcion.checked).map(opcion => opcion.value));
-            return DTF_MUESTRAS_PIXBEN.filter(([archivo]) => elegidas.has(archivo));
+            return laminas.filter(([archivo]) => elegidas.has(archivo));
         };
         const actualizarSeleccion = () => {
             const cantidad = obtenerSeleccion().length;
@@ -94,9 +143,7 @@ function abrirGaleriaDtfPixBen(origen) {
             if (evento.clientX < r.left || evento.clientX > r.right || evento.clientY < r.top || evento.clientY > r.bottom) dialogo.close();
         });
     }
-    if (dialogo.open) return;
-    dialogo.addEventListener("close", () => { if (origen?.isConnected) origen.focus(); }, {once: true});
-    dialogo.showModal();
+    dialogo.querySelector(".dtf-cerrar")?.focus();
 }
 
 function configurarTarjetaDtfPixBen(tarjeta) {

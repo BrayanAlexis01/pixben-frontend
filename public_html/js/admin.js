@@ -250,6 +250,7 @@ function completarSelectCategorias(categorias) {
 
 function actualizarAyudaCategoria() {
     const categoria = document.getElementById("categoria").value;
+    if (typeof activarGestionDtfAdmin === "function") activarGestionDtfAdmin(categoria);
     const usaTallas = productoUsaTalla(categoria);
     document.getElementById("mensajeTallaCategoria").textContent = usaTallas
             ? "Esta categoría usa tallas. Marca solo las que están disponibles."
