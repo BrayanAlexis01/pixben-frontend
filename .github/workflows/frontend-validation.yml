@@ -25,3 +25,6 @@ jobs:
         run: node tests/studio-color-preservation.cjs
       - name: Quote export and session regression
         run: node tests/quote-profile-session.cjs
+
+      - name: Verify DTF catalog and quotation
+        run: node tests/dtf-cotizacion.cjs

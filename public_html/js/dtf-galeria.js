@@ -25,7 +25,18 @@ async function cargarLaminasDtfPixBen() {
     if (dtfCatalogoCache !== null && Date.now() - dtfCatalogoFecha < 60000) return dtfCatalogoCache;
     if (!dtfConsulta) {
         dtfConsulta = (async () => {
-            const respuesta = await fetch(API_URL + "/dtf/laminas", {signal: AbortSignal.timeout(10000)});
+            const controlador = new AbortController();
+            const timeout = setTimeout(() => controlador.abort(), 10000);
+            let respuesta;
+            try { respuesta = await fetch(API_URL + "/dtf/laminas", {signal: controlador.signal}); }
+            finally { clearTimeout(timeout); }
+            if (respuesta.status === 404) {
+                dtfCatalogoCache = DTF_MUESTRAS_PIXBEN.map(([id, nombre]) => [id, nombre,
+                    "https://pixben.netlify.app/assets/dtf/" + id + ".webp",
+                    "https://pixben.netlify.app/assets/dtf/" + id + "-mini.webp"]);
+                dtfCatalogoFecha = Date.now();
+                return dtfCatalogoCache;
+            }
             if (!respuesta.ok) throw new Error("No se pudo cargar la galería");
             const datos = await respuesta.json();
             if (!Array.isArray(datos)) throw new Error("Galería inválida");
@@ -72,7 +83,7 @@ async function abrirGaleriaDtfPixBen(origen) {
         dialogo.id = "galeriaDtfPixBen";
         dialogo.className = "dtf-dialogo";
         dialogo.setAttribute("aria-labelledby", "dtfTituloPixBen");
-        dialogo.innerHTML = `<p role="status">Cargando láminas…</p><button type="button" class="dtf-cerrar" aria-label="Cerrar">✕</button>`;
+        dialogo.innerHTML = `<div class="dtf-dialogo-cabecera"><h2 id="dtfTituloPixBen">Film DTF Premium</h2><button type="button" class="dtf-cerrar" aria-label="Cerrar">✕</button></div><p role="status">Cargando láminas…</p>`;
         document.body.appendChild(dialogo);
         dialogo.querySelector("button").onclick = () => dialogo.close();
         dialogo.addEventListener("close", () => {dialogo.remove(); if (origen?.isConnected) origen.focus();}, {once:true});
