@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="../css/pwa-premium.css?v=2">
     <script src="../js/pwa-premium.js?v=5" defer></script>
     <link rel="stylesheet" href="../css/accessibility.css?v=6">
+    <link rel="stylesheet" href="../css/dtf-admin.css?v=1">
 </head>
 <body>
 <header class="admin-header">
@@ -112,6 +113,21 @@
                 <button type="submit" class="btn-guardar"><i class="fa-solid fa-floppy-disk"></i> Guardar producto</button>
                 <button type="button" class="btn-secundario" id="btnLimpiarProducto">Limpiar formulario</button>
             </form>
+            <section id="gestionDtfAdmin" hidden aria-labelledby="tituloDtfAdmin">
+                <div class="encabezado-seccion"><div><h2 id="tituloDtfAdmin">Gestión de láminas DTF</h2><p>Film DTF Premium · Los clientes seleccionan referencias y cotizan por WhatsApp.</p></div><button type="button" id="dtfVolverProductos" class="btn-secundario">Volver a productos</button></div>
+                <form id="formDtfAdmin">
+                    <div class="grid-formulario">
+                        <div class="grupo"><label for="dtfNombre">Nombre de la lámina</label><input id="dtfNombre" required maxlength="100" placeholder="Ej. Diseños de Navidad"></div>
+                        <div class="grupo"><label for="dtfArchivo">Imagen (PNG, JPG o WebP)</label><input id="dtfArchivo" type="file" accept="image/png,image/jpeg,image/webp" required><small>Se optimiza a WebP automáticamente. Máximo 20 MB de origen.</small></div>
+                        <div class="grupo grupo-ancho"><label class="check"><input type="checkbox" id="dtfVisible" checked> Visible para clientes</label><img id="dtfVista" alt="Vista previa de la lámina" hidden></div>
+                    </div>
+                    <button type="submit" class="btn-guardar" id="dtfGuardar">Guardar lámina</button>
+                    <button type="button" class="btn-secundario" id="dtfCancelar">Limpiar</button>
+                </form>
+                <p id="dtfEstado" role="status" aria-live="polite"></p>
+                <div class="encabezado-seccion"><h3>Láminas registradas</h3><button type="button" class="btn-secundario" id="dtfRecargar">Actualizar lista</button></div>
+                <div id="dtfListaAdmin"></div>
+            </section>
         </div>
         <div class="card-tabla card-productos-admin">
             <div class="encabezado-listado-productos">
@@ -324,7 +340,8 @@
 
 <script src="../js/config.js?v=21"></script>
 <script src="../js/analitica.js?v=3"></script>
-<script src="../js/admin.js?v=24"></script>
+<script src="../js/admin.js?v=25"></script>
+<script src="../js/dtf-admin.js?v=1"></script>
 <script src="../js/responsive-menu.js?v=4"></script>
 <script src="../js/accessibility.js?v=3"></script>
 </body>
