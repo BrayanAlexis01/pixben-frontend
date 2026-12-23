@@ -1,4 +1,4 @@
-/* PixBen Social — media rail. Independent from site-header and catalog. */
+/* PixBen Social — standalone visual covers and native TikTok controls. */
 #pixben-social{background:#f8f6f2;color:#181321;padding:clamp(38px,5vw,76px) 0;overflow:hidden;text-align:left}
 #pixben-social *{box-sizing:border-box}
 #pixben-social [hidden]{display:none!important}
@@ -18,61 +18,41 @@
 #pixben-social button{cursor:pointer;font:inherit}
 #pixben-social .pb-social-arrows button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid #dfd4e8;color:#41265c;font-size:14px;padding:0}
 #pixben-social .pb-social-arrows button:disabled{opacity:.35;cursor:default}
-#pixben-social .pb-social-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/3);gap:18px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#bca6d2 transparent;padding:2px 1px 12px;overscroll-behavior-inline:contain}
+#pixben-social .pb-social-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/3);gap:18px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#bca6d2 transparent;padding:2px 1px 12px;overscroll-behavior-inline:contain;align-items:start}
 #pixben-social .pb-social-card{min-width:0;scroll-snap-align:start;border-radius:18px;background:#fff;border:1px solid #e1d7e8;padding:10px;box-shadow:0 6px 16px #2c16400b}
 #pixben-social .pb-social-card.is-active{border-color:#a976d2}
-#pixben-social .pb-social-media{position:relative;isolation:isolate;width:100%;max-width:360px;margin:0 auto;aspect-ratio:325/578;border-radius:12px;background:#1b1425;overflow:hidden}
-#pixben-social .pb-social-frame{position:absolute;inset:0;overflow:hidden}
-#pixben-social .pb-social-frame iframe{display:block!important;position:absolute!important;top:0!important;left:0!important;width:325px!important;height:578px!important;min-width:325px!important;min-height:578px!important;max-width:none!important;max-height:none!important;border:0!important;margin:0!important;padding:0!important;transform:scale(var(--pb-player-scale,1))!important;transform-origin:0 0!important;background:#100d17}
-#pixben-social .pb-social-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;color:white;text-align:center;padding:18px;background:radial-gradient(ellipse at 65% 15%,#60417a,#21172e 65%,#160e20)}
-#pixben-social .pb-social-cover img{width:90px;height:auto;max-width:45%;border-radius:10px}
-#pixben-social .pb-social-cover strong{font-size:15px;color:#fff}
-#pixben-social .pb-social-cover button{display:grid;place-items:center;width:52px;height:52px;border:0;border-radius:50%;background:#f4eaff;color:#482b65;padding:0}
-#pixben-social .pb-social-cover small{color:#e2cee9;font-size:12px;line-height:1.5}
-#pixben-social .pb-social-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+#pixben-social .pb-social-media{position:relative;isolation:isolate;width:100%;max-width:360px;margin:0 auto;aspect-ratio:9/16;border-radius:12px;background:#1b1425;overflow:hidden}
+#pixben-social .pb-social-frame{position:absolute;inset:0;overflow:hidden;background:#100d17}
+#pixben-social .pb-social-frame iframe{display:block!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;border:0!important;margin:0!important;padding:0!important;transform:none!important;zoom:1!important;background:#100d17}
+#pixben-social .pb-social-cover{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:white;text-align:center;padding:18px;background:#2e1d3b;isolation:isolate}
+#pixben-social .pb-social-cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+#pixben-social .pb-social-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#140c2160,transparent 28%,#170f2370 70%,#170f23c9);z-index:-1}
+#pixben-social .pb-social-cover-label{position:absolute;left:12px;top:12px;color:white;background:#1c142bd9;border:1px solid #ffffff40;border-radius:99px;padding:6px 10px;font-size:10px;font-weight:750;letter-spacing:.03em}
+#pixben-social .pb-social-cover button{display:grid;place-items:center;width:60px;height:60px;border:1px solid #ffffffaa;border-radius:50%;background:#f5eaffeb;color:#482b65;padding:0;font-size:20px;box-shadow:0 4px 20px #13092155}
+#pixben-social .pb-social-cover button:hover{background:#fff}
+#pixben-social .pb-social-cover small{position:absolute;bottom:12px;left:12px;right:12px;color:white;font-size:11px;line-height:1.5;text-shadow:0 1px 4px #000}
+#pixben-social .pb-social-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
 #pixben-social .pb-social-meta{display:flex;align-items:center;gap:7px;color:#5b486d;font-size:11px;font-weight:750;white-space:nowrap}
 #pixben-social .pb-social-actions{display:flex;align-items:center;gap:7px}
-#pixben-social .pb-social-sound{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #e0d5ea;border-radius:50%;background:#f7f1fb;color:#52366d;font-size:13px}
-#pixben-social .pb-social-sound:disabled{opacity:.45;cursor:default}
-#pixben-social .pb-social-original{display:inline-flex;align-items:center;gap:5px;padding:9px 10px;border-radius:99px;background:#eee4f7;color:#43265e;font-size:11px;font-weight:750;white-space:nowrap}
-#pixben-social .pb-social-original:hover{background:#ddc6f0}
+#pixben-social .pb-social-reload{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #e0d5ea;border-radius:50%;background:#f7f1fb;color:#52366d;font-size:13px}
+#pixben-social .pb-social-original{display:inline-flex;align-items:center;gap:5px;padding:9px 12px;border-radius:99px;background:#eee4f7;color:#43265e;font-size:11px;font-weight:750;white-space:nowrap}
+#pixben-social .pb-social-original:hover,#pixben-social .pb-social-reload:hover{background:#ddc6f0}
+#pixben-social .pb-social-feedback{color:#65546f;font-size:11px;line-height:1.4;margin:7px 2px 0;text-align:left}
+#pixben-social .pb-social-feedback:empty{display:none}
 #pixben-social .pb-social-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#776980;font-size:12px;margin-top:10px}
 #pixben-social .pb-social-bottom a{color:#653496;font-weight:750}
 @media(max-width:950px){#pixben-social .pb-social-track{grid-auto-columns:calc((100% - 16px)/2);gap:16px}}
 @media(max-width:600px){
-  #pixben-social{padding:34px 0}
-  #pixben-social .pb-social-wrap{width:calc(100% - 32px)}
-  #pixben-social .pb-social-heading{display:block;margin-bottom:15px}
-  #pixben-social h2{font-size:37px}
-  #pixben-social .pb-social-profile{margin-top:12px;padding:9px 12px}
-  #pixben-social .pb-social-track{grid-auto-columns:min(100%,325px);gap:10px;padding:2px 0 9px}
-  #pixben-social .pb-social-card{padding:7px;border-radius:15px}
-  #pixben-social .pb-social-media{border-radius:10px}
-  #pixben-social .pb-social-bottom{font-size:11px;flex-wrap:wrap}
-  #pixben-social .pb-social-arrows button{width:42px;height:42px}
-  #pixben-social .pb-social-sound{width:42px;height:42px}
-  #pixben-social .pb-social-original{min-height:42px}
+ #pixben-social{padding:34px 0}
+ #pixben-social .pb-social-wrap{width:calc(100% - 28px);max-width:420px}
+ #pixben-social .pb-social-heading{display:block;margin-bottom:15px}
+ #pixben-social h2{font-size:37px}
+ #pixben-social .pb-social-profile{margin-top:12px;padding:9px 12px}
+ #pixben-social .pb-social-track{grid-auto-columns:100%;gap:10px;padding:2px 0 9px}
+ #pixben-social .pb-social-card{padding:8px;border-radius:15px}
+ #pixben-social .pb-social-media{max-width:325px;border-radius:10px}
+ #pixben-social .pb-social-bottom{font-size:11px;flex-wrap:wrap}
+ #pixben-social .pb-social-arrows button,#pixben-social .pb-social-reload{width:42px;height:42px}
+ #pixben-social .pb-social-original{min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){#pixben-social *{scroll-behavior:auto!important;transition:none!important}}
-
-/* Recovery controls remain outside the cross-origin player. */
-#pixben-social .pb-social-cover{z-index:2;gap:12px}
-#pixben-social .pb-social-cover.is-loading{background:linear-gradient(180deg,#21172edf,#181321ef)}
-#pixben-social .pb-social-cover button{width:58px;height:58px;font-size:19px;flex-shrink:0;box-shadow:0 5px 18px #120b1c33}
-#pixben-social .pb-social-cover button:hover{background:#fff}
-#pixben-social .pb-social-cover small{max-width:220px}
-#pixben-social .pb-social-card-foot{flex-wrap:wrap;row-gap:6px}
-#pixben-social .pb-social-actions{gap:5px;flex-wrap:wrap}
-#pixben-social .pb-social-action{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #e0d5ea;border-radius:50%;background:#f7f1fb;color:#52366d;font-size:12px;flex-shrink:0}
-#pixben-social .pb-social-action:hover{background:#e9dbf4}
-#pixben-social .pb-social-action:disabled{opacity:.45;cursor:default}
-#pixben-social .pb-social-feedback{color:#65546f;font-size:11px;line-height:1.4;margin:7px 2px 0;text-align:left;min-height:0}
-#pixben-social .pb-social-feedback:empty{display:none}
-@media(max-width:600px){
- #pixben-social .pb-social-action,#pixben-social .pb-social-sound{width:40px;height:40px}
- #pixben-social .pb-social-original{min-height:40px}
-}
-@media(max-width:350px){
- #pixben-social .pb-social-card-foot{justify-content:flex-start}
- #pixben-social .pb-social-actions{width:100%}
-}
