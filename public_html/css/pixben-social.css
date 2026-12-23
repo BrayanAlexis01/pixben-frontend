@@ -74,3 +74,54 @@
  #pixben-social .pb-social-reload{width:44px;height:44px}
  #pixben-social .pb-social-original{min-height:44px}
 }
+
+/* Editorial finishing: native player geometry is intentionally unchanged. */
+#pixben-social .pb-social-heading{margin-bottom:24px}
+#pixben-social .pb-social-profile{transition:background .2s,border-color .2s,color .2s}
+#pixben-social .pb-social-profile:hover{background:#efe6f7;border-color:#ceb8e1;color:#472766}
+#pixben-social .pb-social-card{border-color:#e8e0ea;border-radius:20px;box-shadow:0 5px 18px #24142c08;transition:border-color .2s,box-shadow .2s}
+#pixben-social .pb-social-card.is-active{border-color:#c6a7df;box-shadow:0 8px 24px #4b246213}
+#pixben-social .pb-social-media{border-radius:13px}
+#pixben-social .pb-social-card-foot{padding:2px 1px 0}
+#pixben-social .pb-social-meta{font-size:11px;letter-spacing:.02em}
+#pixben-social .pb-social-original{background:#f1e9f7;color:#4b2868;min-height:36px}
+#pixben-social .pb-social-reload{background:transparent;border-color:#e9e0ee}
+#pixben-social .pb-social-pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin:6px auto 0}
+#pixben-social .pb-social-dots{display:flex;align-items:center;justify-content:center;gap:0}
+#pixben-social .pb-social-dot{display:grid;place-items:center;width:34px;height:36px;padding:0;background:transparent;border:0;color:#6e408f}
+#pixben-social .pb-social-dot::after{content:"";width:7px;height:7px;border-radius:99px;background:#c8b9d2;transition:width .2s,background .2s}
+#pixben-social .pb-social-dot[aria-current="true"]::after{width:22px;background:#7545a2}
+#pixben-social .pb-social-position{font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:.07em;color:#75647e;white-space:nowrap}
+#pixben-social .pb-social-media-nav{display:none;position:absolute;inset:0;z-index:4;pointer-events:none}
+#pixben-social .pb-social-media-nav button{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;pointer-events:auto;width:44px;height:44px;padding:0;background:#1a1026b8;border:1px solid #ffffff85;color:#fff;border-radius:50%;font-size:15px;box-shadow:0 3px 12px #0005;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#pixben-social .pb-social-media-nav .pb-social-inside-prev{left:7px}
+#pixben-social .pb-social-media-nav .pb-social-inside-next{right:7px}
+#pixben-social .pb-social-media-nav button:disabled{visibility:hidden;pointer-events:none}
+#pixben-social button:focus-visible,#pixben-social a:focus-visible{outline:2px solid #9256be;outline-offset:3px}
+#pixben-social .pb-social-media-nav button:focus-visible{outline-color:white;outline-offset:2px}
+#pixben-social .pb-social-bottom{border-top:1px solid #e8e0ea;padding-top:13px;margin-top:12px}
+@media(max-width:600px){
+ #pixben-social{padding:32px 0 38px}
+ #pixben-social .pb-social-heading{margin-bottom:16px}
+ #pixben-social h2{font-size:clamp(30px,8.8vw,37px);margin:7px 0 5px}
+ #pixben-social .pb-social-heading p{font-size:13px}
+ #pixben-social .pb-social-profile{margin-top:10px;padding:8px 12px;font-size:12px}
+ #pixben-social .pb-social-rail-head{display:none}
+ #pixben-social .pb-social-track{scrollbar-width:none;padding-bottom:3px}
+ #pixben-social .pb-social-track::-webkit-scrollbar{display:none}
+ #pixben-social .pb-social-card{border-radius:17px}
+ #pixben-social .pb-social-media{border-radius:12px}
+ #pixben-social .pb-social-media-nav{display:block}
+ #pixben-social .pb-social-card-foot{padding:1px 0 0;margin-top:8px}
+ #pixben-social .pb-social-original{min-height:44px}
+ #pixben-social .pb-social-pagination{margin:4px auto 0;gap:8px}
+ #pixben-social .pb-social-dot{width:34px;height:40px}
+ #pixben-social .pb-social-bottom{margin-top:4px;padding-top:10px}
+}
+@media(max-width:350px){
+ #pixben-social .pb-social-pagination{gap:4px}
+ #pixben-social .pb-social-dot{width:30px}
+ #pixben-social .pb-social-media-nav .pb-social-inside-prev{left:4px}
+ #pixben-social .pb-social-media-nav .pb-social-inside-next{right:4px}
+}
+@media(prefers-reduced-motion:reduce){#pixben-social *{transition:none!important;scroll-behavior:auto!important}}

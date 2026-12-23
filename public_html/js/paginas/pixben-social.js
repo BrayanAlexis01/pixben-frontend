@@ -17,7 +17,7 @@
  ].map(([id,kind,poster])=>({id,kind,poster,url:origin+'/@pixbengrafic/'+kind+'/'+id}));
  const track=$('track'),motion=matchMedia('(prefers-reduced-motion: reduce)');
  let active=0,inView=false,pageActive=true,scrollTimer,leaveTimer,scrollLock=0;
- const states=[];
+ const states=[],dots=[];
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const glyph=name=>{const i=make('i','fa-solid '+name);i.setAttribute('aria-hidden','true');return i};
  const send=(s,type)=>{if(s.frame?.contentWindow)s.frame.contentWindow.postMessage({'x-tiktok-player':true,type},origin)};
@@ -69,7 +69,7 @@
    if(s.frame)leaveTimer=setTimeout(()=>{if(!visible(s)&&s.frame&&!s.ready)destroy(s)},1200);
    return;
   }
-  if(!s.frame&&!s.failed&&!s.manualPause&&!motion.matches)load(s);
+  if(!s.frame&&!s.failed&&!s.manualPause&&(!motion.matches||s.pendingExplicit)){const explicit=Boolean(s.pendingExplicit);s.pendingExplicit=false;load(s,explicit);}
   else if(s.frame&&s.ready&&!s.initialized){startSilently(s)}
   else if(s.frame&&s.ready&&s.pausedBySite&&!s.manualPause&&!motion.matches){s.pausedBySite=false;send(s,'play')}
  }
@@ -77,16 +77,18 @@
   const n=Math.max(0,Math.min(items.length-1,i));
   if(n!==active){if(states[active]?.frame)destroy(states[active]);active=n;}
   const s=states[active];
-  if(explicit){s.failed=false;s.manualPause=false}
+  if(explicit){s.failed=false;s.manualPause=false;s.pendingExplicit=true}
   states.forEach(x=>x.card.classList.toggle('is-active',x.index===active));
   $('count').textContent='Publicación '+(active+1)+' de '+items.length;
+  $('position').textContent=String(active+1).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
+  dots.forEach((dot,index)=>dot.setAttribute('aria-current',String(index===active)));
   $('prev').disabled=active===0;$('next').disabled=active===items.length-1;
   if(scroll){
    const dx=s.card.getBoundingClientRect().left-track.getBoundingClientRect().left;
    scrollLock=Date.now()+700;
    track.scrollTo({left:Math.max(0,track.scrollLeft+dx),behavior:motion.matches?'auto':'smooth'});
   }
-  if(explicit&&horizontal(s)&&!s.frame)load(s,true);else sync();
+  if(explicit&&horizontal(s)&&!s.frame){s.pendingExplicit=false;load(s,true);}else sync();
  }
  function retry(s){if(s.frame)destroy(s);s.failed=false;s.manualPause=false;choose(s.index,false,true)}
  items.forEach((item,index)=>{
@@ -96,7 +98,12 @@
   const label=make('span','pb-social-cover-label',item.kind==='video'?'Video':'Fotos');
   const open=make('button');open.type='button';open.setAttribute('aria-label','Abrir publicación '+(index+1));open.append(glyph('fa-play'));
   const note=make('small','','Portada de PixBen · Toca para abrir');
-  cover.append(img,label,open,note);media.append(holder,cover);
+  cover.append(img,label,open,note);
+  const nav=make('div','pb-social-media-nav');
+  const back=make('button','pb-social-inside-prev');back.type='button';back.setAttribute('aria-label','Publicación anterior');back.title='Publicación anterior';back.disabled=index===0;back.append(glyph('fa-chevron-left'));
+  const forward=make('button','pb-social-inside-next');forward.type='button';forward.setAttribute('aria-label','Siguiente publicación');forward.title='Siguiente publicación';forward.disabled=index===items.length-1;forward.append(glyph('fa-chevron-right'));
+  back.addEventListener('click',()=>choose(index-1,true,true));forward.addEventListener('click',()=>choose(index+1,true,true));
+  nav.append(back,forward);media.append(holder,cover,nav);
   const foot=make('div','pb-social-card-foot'),meta=make('span','pb-social-meta'),actions=make('div','pb-social-actions');
   meta.append(glyph(item.kind==='video'?'fa-video':'fa-images'),document.createTextNode(item.kind==='video'?'Video':'Fotos'));
   const reload=make('button','pb-social-reload');reload.type='button';reload.setAttribute('aria-label','Recargar publicación '+(index+1));reload.title='Recargar publicación';reload.append(glyph('fa-rotate-right'));
@@ -105,8 +112,9 @@
   actions.append(reload,original);foot.append(meta,actions);card.append(media,foot,msg);track.append(card);
   const s={item,index,card,media,cover,holder,note,feedback:msg,frame:null,ready:false,loaded:false,playing:false,played:false,manualPause:false,pausedBySite:false,failed:false};states.push(s);
   open.addEventListener('click',()=>retry(s));reload.addEventListener('click',()=>retry(s));
+  const dot=make('button','pb-social-dot');dot.type='button';dot.setAttribute('aria-label','Ir a publicación '+(index+1));dot.title='Publicación '+(index+1);dot.addEventListener('click',()=>choose(index,true,true));dots.push(dot);$('dots').append(dot);
  });
- $('arrows').hidden=false;
+ $('arrows').hidden=false;$('pagination').hidden=false;
  $('prev').addEventListener('click',()=>choose(active-1,true,true));
  $('next').addEventListener('click',()=>choose(active+1,true,true));
  window.addEventListener('message',event=>{
