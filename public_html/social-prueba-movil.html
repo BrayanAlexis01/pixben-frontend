@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Prueba móvil de PixBen Social</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f6f2;color:#241b30;font:15px/1.5 system-ui,sans-serif}main{width:min(100% - 24px,460px);margin:24px auto}h1{font-size:25px;line-height:1.15;margin:0 0 10px}p{margin:8px 0 16px}label{display:block;font-weight:600;margin:12px 0 5px}select,button{font:inherit;padding:10px 12px;border-radius:9px;border:1px solid #cfc0dc;background:white;color:#372046}select{width:100%}button{cursor:pointer;background:#733db2;color:white;border:0}#holder{position:relative;margin:18px auto 12px;width:min(100%,325px);aspect-ratio:325/578;overflow:hidden;background:#ebe2f1;border-radius:12px}iframe{position:absolute;left:0;top:0;border:0;display:block}a{color:#633399}#info{font-size:12px;color:#655b70;overflow-wrap:anywhere}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body><main><h1>Prueba móvil de PixBen Social</h1><p>Reproductor oficial de TikTok aislado del diseño y los scripts de la tienda. Prueba primero desde el celular real.</p>
+<label for="post">Publicación</label><select id="post"><option value="7699568404675530005">Video · Bolsos</option><option value="7681061616540011794">Fotos · Film DTF</option></select>
+<label for="mode">Modo de tamaño</label><select id="mode"><option value="fixed">Oficial: 325 × 578 px</option><option value="fluid">Adaptable: ancho del contenedor</option></select>
+<div class="actions"><button id="reload" type="button">Cargar reproductor</button><a id="direct" target="_blank" rel="noopener noreferrer">Abrir reproductor oficial</a></div>
+<div id="holder"></div><p id="info" aria-live="polite"></p><p><a href="/#pixben-social">Volver a PixBen</a></p></main>
+<script>
+(() => {
+ const post=document.getElementById('post'),mode=document.getElementById('mode'),holder=document.getElementById('holder'),info=document.getElementById('info'),direct=document.getElementById('direct');
+ let frame=null;
+ function dimensions(){
+  const w=holder.clientWidth,h=holder.clientHeight;
+  if(!frame)return;
+  if(mode.value==='fixed'){
+   frame.width='325';frame.height='578';frame.style.width='325px';frame.style.height='578px';
+   frame.style.transformOrigin='0 0';frame.style.transform='scale('+Math.min(1,w/325)+')';
+  }else{
+   frame.width=String(w);frame.height=String(h);frame.style.width='100%';frame.style.height='100%';frame.style.transform='none';
+  }
+  info.textContent='Pantalla: '+innerWidth+' × '+innerHeight+' CSS px · DPR '+devicePixelRatio+' · marco '+w+' × '+h+' CSS px';
+ }
+ function load(){
+  const url='https://www.tiktok.com/player/v1/'+post.value+'?embed_from=oembed&music_info=1&description=1&autoplay=1&muted=1';
+  direct.href=url;
+  const f=document.createElement('iframe');
+  f.title='Reproductor oficial TikTok de prueba';
+  f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;
+  f.referrerPolicy='strict-origin-when-cross-origin';frame=f;
+  holder.replaceChildren(f);dimensions();f.src=url;
+ }
+ document.getElementById('reload').addEventListener('click',load);
+ post.addEventListener('change',load);mode.addEventListener('change',load);
+ window.addEventListener('resize',dimensions);load();
+})();
+</script></body></html>
