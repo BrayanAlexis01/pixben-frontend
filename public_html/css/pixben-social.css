@@ -54,3 +54,25 @@
   #pixben-social .pb-social-original{min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){#pixben-social *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Recovery controls remain outside the cross-origin player. */
+#pixben-social .pb-social-cover{z-index:2;gap:12px}
+#pixben-social .pb-social-cover.is-loading{background:linear-gradient(180deg,#21172edf,#181321ef)}
+#pixben-social .pb-social-cover button{width:58px;height:58px;font-size:19px;flex-shrink:0;box-shadow:0 5px 18px #120b1c33}
+#pixben-social .pb-social-cover button:hover{background:#fff}
+#pixben-social .pb-social-cover small{max-width:220px}
+#pixben-social .pb-social-card-foot{flex-wrap:wrap;row-gap:6px}
+#pixben-social .pb-social-actions{gap:5px;flex-wrap:wrap}
+#pixben-social .pb-social-action{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #e0d5ea;border-radius:50%;background:#f7f1fb;color:#52366d;font-size:12px;flex-shrink:0}
+#pixben-social .pb-social-action:hover{background:#e9dbf4}
+#pixben-social .pb-social-action:disabled{opacity:.45;cursor:default}
+#pixben-social .pb-social-feedback{color:#65546f;font-size:11px;line-height:1.4;margin:7px 2px 0;text-align:left;min-height:0}
+#pixben-social .pb-social-feedback:empty{display:none}
+@media(max-width:600px){
+ #pixben-social .pb-social-action,#pixben-social .pb-social-sound{width:40px;height:40px}
+ #pixben-social .pb-social-original{min-height:40px}
+}
+@media(max-width:350px){
+ #pixben-social .pb-social-card-foot{justify-content:flex-start}
+ #pixben-social .pb-social-actions{width:100%}
+}

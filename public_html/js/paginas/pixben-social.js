@@ -1,4 +1,4 @@
-/* PixBen Social: real posts in a responsive rail. Fixed internal iframe viewport. */
+/* PixBen Social — single-player lifecycle with permanent recovery controls. */
 (() => {
  'use strict';
  const root=document.getElementById('pixben-social');
@@ -11,85 +11,129 @@
   ['7693694466573602049','photo'],['7681061616540011794','photo']
  ].map(([id,kind])=>({id,kind,url:origin+'/@pixbengrafic/'+kind+'/'+id}));
  const track=$('track'), motion=matchMedia('(prefers-reduced-motion: reduce)');
- let active=0, inView=false, scrollTimer, scrollLockUntil=0, raf=0;
  const states=[];
+ let active=0,inView=false,pageActive=true,scrollTimer,leaveTimer,scrollLockUntil=0;
  function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
  function glyph(name){const i=make('i','fa-solid '+name);i.setAttribute('aria-hidden','true');return i}
+ function setIcon(button,name,label){button.replaceChildren(glyph(name));button.setAttribute('aria-label',label);button.title=label}
  function send(s,type,value){if(s.frame?.contentWindow)s.frame.contentWindow.postMessage({'x-tiktok-player':true,type,value},origin)}
- function setSound(s){
-  s.sound.replaceChildren(glyph(s.muted?'fa-volume-xmark':'fa-volume-high'));
-  s.sound.setAttribute('aria-label',s.muted?'Activar audio':'Silenciar');
+ function refresh(s){
+  setIcon(s.play,s.playing?'fa-pause':'fa-play',s.playing?'Pausar publicación':'Reproducir publicación');
+  setIcon(s.sound,s.muted?'fa-volume-xmark':'fa-volume-high',s.muted?'Activar audio':'Silenciar');
   s.sound.setAttribute('aria-pressed',String(!s.muted));s.sound.disabled=!s.ready;
  }
  function scale(s){s.media.style.setProperty('--pb-player-scale',String(s.media.clientWidth/325))}
- function cover(s,message){s.cover.hidden=false;s.holder.hidden=true;s.note.textContent=message;s.retry.disabled=false}
- function unload(s){
-  clearTimeout(s.timeout);s.frame=null;s.ready=false;s.playing=false;s.played=false;s.muted=true;s.requestedPause=false;
-  s.holder.replaceChildren();s.holder.hidden=true;s.cover.hidden=false;s.note.textContent='Ver publicación';setSound(s);
+ function available(s){return pageActive&&inView&&!document.hidden&&horizontal(s)}
+ function horizontal(s){const a=track.getBoundingClientRect(),b=s.card.getBoundingClientRect();return b.width>0&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>b.width*.5}
+ function feedback(s,msg){s.feedback.textContent=msg}
+ function showCover(s,msg,loading=false){
+  s.cover.hidden=false;s.cover.classList.toggle('is-loading',loading);s.note.textContent=msg;
+  setIcon(s.retry,loading?'fa-rotate-right':'fa-play',loading?'Reintentar carga':'Reproducir publicación');
  }
- function load(s,autoplay=false){
+ function clearTimers(s){clearTimeout(s.loadTimer);clearTimeout(s.playTimer)}
+ function destroy(s,message='Toca para reproducir'){
+  clearTimers(s);s.frame=null;s.ready=false;s.playing=false;s.played=false;s.muted=true;s.resumeRequested=false;
+  s.holder.replaceChildren();s.holder.hidden=true;showCover(s,message);refresh(s);
+ }
+ function fail(s,message){
+  s.failed=true;s.failedAt=Date.now();destroy(s,'Toca para reintentar');feedback(s,message);
+ }
+ function pause(s,manual=false){
+  if(manual)s.manualPause=true;
+  s.resumeRequested=false;clearTimeout(s.playTimer);
+  if(s.frame)send(s,'pause');
+ }
+ function requestPlay(s,explicit=false){
+  if(!s.frame||!s.ready)return;
+  if(!explicit&&(!available(s)||motion.matches||s.manualPause||s.blocked))return;
+  if(s.playing||s.resumeRequested)return;
+  s.resumeRequested=true;
+  send(s,'play');
+  clearTimeout(s.playTimer);
+  s.playTimer=setTimeout(()=>{
+   if(!s.frame||!s.resumeRequested)return;
+   s.resumeRequested=false;s.blocked=true;
+   feedback(s,'Toca reproducir o reintenta si TikTok no responde.');
+   refresh(s);
+  },7000);
+ }
+ function load(s,explicit=false){
   if(s.frame)return;
-  s.failed=false;s.ready=false;s.muted=true;s.played=false;s.playing=false;s.requestedPause=false;s.blocked=false;
+  if(!explicit&&!available(s))return;
+  states.forEach(other=>{if(other!==s&&other.frame)destroy(other)});
+  s.failed=false;s.blocked=false;s.ready=false;s.playing=false;s.played=false;s.muted=true;s.resumeRequested=false;
+  s.userRequested=explicit;
+  feedback(s,'');
   const f=make('iframe');s.frame=f;
   f.title='TikTok de PixBen: '+(s.item.kind==='video'?'video':'galería de fotos')+' '+(s.index+1);
   f.width='325';f.height='578';f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';f.allowFullscreen=true;
   f.referrerPolicy='strict-origin-when-cross-origin';
-  f.src=origin+'/player/v1/'+s.item.id+'?embed_from=oembed&autoplay='+(autoplay?'1':'0')+'&muted=1&controls=1&music_info=0&description=0&rel=0&loop=0';
-  s.holder.hidden=false;s.cover.hidden=true;s.holder.replaceChildren(f);scale(s);
-  const fail=()=>{if(s.frame!==f)return;unload(s);s.failed=true;cover(s,'No se pudo cargar. Toca para reintentar.');};
-  f.addEventListener('error',fail,{once:true});
-  s.timeout=setTimeout(()=>{if(s.frame===f&&!s.ready){s.note.textContent='Toca para reintentar';}},13000);
- }
- function pause(s){if(s.frame){s.requestedPause=true;send(s,'pause')}}
- function play(s){if(s.ready&&!s.blocked&&!s.manualPause){s.requestedPause=false;send(s,'play')}}
- function isVisible(s){
-  const a=track.getBoundingClientRect(),b=s.card.getBoundingClientRect();
-  return Math.min(a.right,b.right)-Math.max(a.left,b.left)>b.width*.58;
+  // El iframe inicia pausado; mute se envía antes de solicitar play.
+  f.src=origin+'/player/v1/'+s.item.id+'?embed_from=oembed&autoplay=0&muted=1&controls=1&music_info=0&description=0&rel=0&loop=0';
+  s.holder.hidden=false;s.holder.replaceChildren(f);scale(s);
+  showCover(s,'Cargando TikTok…',true);refresh(s);
+  f.addEventListener('error',()=>{if(s.frame===f)fail(s,'No se pudo abrir la publicación.');},{once:true});
+  s.loadTimer=setTimeout(()=>{if(s.frame===f&&!s.ready)fail(s,'TikTok no respondió. Puedes reintentar o abrir el original.');},12000);
  }
  function sync(){
-  states.forEach(s=>{
-   const wanted=inView&&!document.hidden&&isVisible(s);
-   if(!wanted){if(s.frame)unload(s);return}
-   if(!s.frame&&!s.failed&&!motion.matches)load(s,s.index===active&&!s.manualPause);
-   if(s.index!==active||motion.matches)pause(s);
-   else if(!motion.matches)play(s);
-  });
+  clearTimeout(leaveTimer);
+  const s=states[active];if(!s)return;
+  if(!available(s)){
+   pause(s);
+   if(s.frame)leaveTimer=setTimeout(()=>{if(!available(s))destroy(s)},500);
+   return;
+  }
+  if(!s.frame&&!s.manualPause&&!motion.matches&&!s.failed)load(s);
+  else if(s.frame&&s.ready&&!s.manualPause&&!motion.matches&&!s.blocked)requestPlay(s);
  }
  function choose(index,scroll=false,explicit=false){
-  active=Math.min(items.length-1,Math.max(0,index));
-  const s=states[active];if(explicit){s.manualPause=false;s.blocked=false;s.failed=false}
-  states.forEach(x=>{x.card.classList.toggle('is-active',x.index===active);if(x!==s){pause(x);if(!x.muted){send(x,'mute');}}});
+  const next=Math.min(items.length-1,Math.max(0,index));
+  if(next!==active){const previous=states[active];if(previous?.frame)destroy(previous);active=next;}
+  const s=states[active];
+  if(explicit){s.manualPause=false;s.failed=false;s.blocked=false;}
+  states.forEach(x=>x.card.classList.toggle('is-active',x.index===active));
   $('count').textContent='Publicación '+(active+1)+' de '+items.length;
   $('prev').disabled=active===0;$('next').disabled=active===items.length-1;
   if(scroll){
-    const dx=s.card.getBoundingClientRect().left-track.getBoundingClientRect().left;
-    scrollLockUntil=Date.now()+650;
-    track.scrollTo({left:Math.max(0,track.scrollLeft+dx),behavior:motion.matches?'auto':'smooth'});
+   const dx=s.card.getBoundingClientRect().left-track.getBoundingClientRect().left;
+   scrollLockUntil=Date.now()+650;
+   track.scrollTo({left:Math.max(0,track.scrollLeft+dx),behavior:motion.matches?'auto':'smooth'});
   }
-  if(explicit&&inView&&isVisible(s)&&!s.frame)load(s,!motion.matches);
-  sync();
+  if(explicit&&horizontal(s)){if(!s.frame)load(s,true);else requestPlay(s,true);}
+  else sync();
+ }
+ function retry(s){
+  if(s.frame)destroy(s);
+  s.manualPause=false;s.failed=false;s.blocked=false;
+  choose(s.index,false,true);
  }
  items.forEach((item,index)=>{
-  const card=make('article','pb-social-card');
-  const media=make('div','pb-social-media');
-  const coverEl=make('div','pb-social-cover');
+  const card=make('article','pb-social-card'),media=make('div','pb-social-media');
+  const cover=make('div','pb-social-cover'),holder=make('div','pb-social-frame');holder.hidden=true;
   const logo=make('img');logo.src='imagensponsor/logopixben.webp';logo.alt='PixBen';logo.loading='lazy';
-  const retry=make('button');retry.type='button';retry.setAttribute('aria-label','Reproducir publicación '+(index+1));retry.append(glyph('fa-play'));
-  const note=make('small','','Ver publicación');
-  coverEl.append(logo,make('strong','',item.kind==='video'?'Video de PixBen':'Galería de PixBen'),retry,note);
-  const holder=make('div','pb-social-frame');holder.hidden=true;
-  media.append(coverEl,holder);
-  const foot=make('div','pb-social-card-foot');
-  const meta=make('span','pb-social-meta');meta.append(glyph(item.kind==='video'?'fa-video':'fa-images'),document.createTextNode(item.kind==='video'?'Video':'Fotos'));
-  const actions=make('div','pb-social-actions');
+  const retryBtn=make('button');retryBtn.type='button';
+  const note=make('small','','Toca para reproducir');
+  cover.append(logo,make('strong','',item.kind==='video'?'Video de PixBen':'Galería de PixBen'),retryBtn,note);
+  media.append(holder,cover);
+  const foot=make('div','pb-social-card-foot'),meta=make('span','pb-social-meta'),actions=make('div','pb-social-actions');
+  meta.append(glyph(item.kind==='video'?'fa-video':'fa-images'),document.createTextNode(item.kind==='video'?'Video':'Fotos'));
+  const play=make('button','pb-social-action');play.type='button';
   const sound=make('button','pb-social-sound');sound.type='button';
+  const reload=make('button','pb-social-action');reload.type='button';setIcon(reload,'fa-rotate-right','Recargar publicación');
   const original=make('a','pb-social-original','Ver en TikTok ↗');original.href=item.url;original.target='_blank';original.rel='noopener noreferrer';
-  actions.append(sound,original);foot.append(meta,actions);card.append(media,foot);track.append(card);
-  const s={item,index,card,media,cover:coverEl,holder,retry,note,sound,frame:null,ready:false,muted:true,playing:false,played:false,manualPause:false,requestedPause:false,failed:false,blocked:false};states.push(s);
-  setSound(s);
-  retry.addEventListener('click',()=>{choose(index,false,true);if(!s.frame)load(s,true);else play(s)});
-  sound.addEventListener('click',()=>{if(!s.ready)return;if(active!==index)choose(index,false,true);send(s,s.muted?'unMute':'mute')});
-  scale(s);
+  const msg=make('p','pb-social-feedback');msg.setAttribute('aria-live','polite');
+  actions.append(play,sound,reload,original);foot.append(meta,actions);card.append(media,foot,msg);track.append(card);
+  const s={item,index,card,media,cover,holder,retry:retryBtn,note,play,sound,feedback:msg,frame:null,ready:false,muted:true,playing:false,played:false,manualPause:false,failed:false,failedAt:0,blocked:false,resumeRequested:false,userRequested:false};
+  states.push(s);showCover(s,'Toca para reproducir');refresh(s);scale(s);
+  retryBtn.addEventListener('click',()=>retry(s));
+  reload.addEventListener('click',()=>retry(s));
+  play.addEventListener('click',()=>{
+   if(s.index!==active){choose(s.index,false,true);return;}
+   if(!s.frame||!s.ready){retry(s);return;}
+   if(s.playing){pause(s,true);return;}
+   s.manualPause=false;s.blocked=false;requestPlay(s,true);
+  });
+  sound.addEventListener('click',()=>{if(s.ready)send(s,s.muted?'unMute':'mute')});
  });
  $('arrows').hidden=false;
  $('prev').addEventListener('click',()=>choose(active-1,true,true));
@@ -98,48 +142,56 @@
   if(event.origin!==origin||!event.data||event.data['x-tiktok-player']!==true)return;
   const s=states.find(x=>x.frame?.contentWindow===event.source);if(!s)return;
   const d=event.data;
-  if(!s.ready&&['onPlayerReady','onStateChange','onCurrentTime','onImageChange'].includes(d.type)){
-   clearTimeout(s.timeout);s.ready=true;send(s,'mute');setSound(s);
-   if(s.index===active&&inView&&!document.hidden&&!motion.matches)play(s);else pause(s);
+  if(!s.ready&&(d.type==='onPlayerReady'||d.type==='onImageChange'||d.type==='onCurrentTime'||(d.type==='onStateChange'&&[1,2].includes(d.value)))){
+   clearTimeout(s.loadTimer);s.ready=true;s.cover.hidden=true;send(s,'mute');refresh(s);
+   if(s.index===active&&available(s)&&!s.manualPause&&(!motion.matches||s.userRequested))requestPlay(s,s.userRequested);else pause(s);
   }
-  if(d.type==='onMute'&&typeof d.value==='boolean'){s.muted=d.value;setSound(s)}
-  if(d.type==='onVolumeChange'&&typeof d.value==='number'){s.muted=d.value===0;setSound(s)}
+  if(d.type==='onMute'&&typeof d.value==='boolean'){s.muted=d.value;refresh(s)}
+  if(d.type==='onVolumeChange'&&typeof d.value==='number'){s.muted=d.value===0;refresh(s)}
   if(d.type==='onStateChange'){
    const was=s.playing;s.playing=d.value===1;
    if(s.playing){
-    s.played=true;s.blocked=false;
-    if(!inView||document.hidden||!isVisible(s))pause(s);
-    else if(s.index!==active){if(s.requestedPause)pause(s);else choose(s.index,false,false)}
+    s.played=true;s.blocked=false;s.resumeRequested=false;clearTimeout(s.playTimer);feedback(s,'');
+    if(!available(s)||s.index!==active)pause(s);
    }
-   if(d.value===2){if(was&&!s.requestedPause)s.manualPause=true;s.requestedPause=false}
-   if(d.value===0&&s.played&&s.index===active&&!s.manualPause&&inView&&!document.hidden&&!motion.matches){
-    if(active<items.length-1)choose(active+1,true,true);else{s.manualPause=true;pause(s)}
+   if(d.value===2&&was&&available(s)&&!s.resumeRequested)s.manualPause=true;
+   if(d.value===3){clearTimeout(s.playTimer);s.playTimer=setTimeout(()=>{if(s.frame&&!s.playing&&available(s))fail(s,'La publicación quedó cargando. Reintenta.');},12000);}
+   if(d.value===0&&s.played&&s.index===active&&available(s)&&!s.manualPause&&!motion.matches){
+    if(active<items.length-1)choose(active+1,true,true);else{s.manualPause=true;s.resumeRequested=false;}
    }
+   refresh(s);
   }
   if(d.type==='onPlayerError'){
    const code=Number(d.value?.errorCode??d.value);
-   if(code===3002){s.blocked=true;s.playing=false}
-   else{unload(s);s.failed=true;cover(s,'No disponible. Reintenta o abre TikTok.')}
+   if(code===3002&&s.ready){s.blocked=true;s.playing=false;s.resumeRequested=false;clearTimeout(s.playTimer);feedback(s,'Pulsa reproducir para iniciar.');refresh(s);}
+   else fail(s,'TikTok no pudo reproducir esta publicación.');
   }
  });
  function onScroll(){
-  cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{
-   clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{
-    if(Date.now()>=scrollLockUntil){
-     const left=track.getBoundingClientRect().left;
-     const first=states.filter(isVisible).sort((a,b)=>Math.abs(a.card.getBoundingClientRect().left-left)-Math.abs(b.card.getBoundingClientRect().left-left))[0];
-     if(first&&!isVisible(states[active]))choose(first.index,false,false);
-    }
-    sync();
-   },120)
-  });
+  clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{
+   if(Date.now()>=scrollLockUntil&&!horizontal(states[active])){
+    const left=track.getBoundingClientRect().left;
+    const first=states.filter(horizontal).sort((a,b)=>Math.abs(a.card.getBoundingClientRect().left-left)-Math.abs(b.card.getBoundingClientRect().left-left))[0];
+    if(first)choose(first.index,false,false);
+   }
+   sync();
+  },150);
  }
  track.addEventListener('scroll',onScroll,{passive:true});
- document.addEventListener('visibilitychange',sync);
- motion.addEventListener?.('change',sync);
- if('ResizeObserver'in window){const ro=new ResizeObserver(()=>{states.forEach(scale);onScroll()});states.forEach(s=>ro.observe(s.media))}
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){states.forEach(s=>{if(s.frame)destroy(s)});}
+  else{const s=states[active];if(s.failed&&Date.now()-s.failedAt>20000)s.failed=false;sync();}
+ });
+ window.addEventListener('pagehide',()=>{pageActive=false;states.forEach(s=>{if(s.frame)destroy(s)})});
+ window.addEventListener('pageshow',()=>{pageActive=true;sync()});
+ motion.addEventListener?.('change',()=>{if(motion.matches)pause(states[active]);else sync()});
+ if('ResizeObserver'in window){const ro=new ResizeObserver(()=>{states.forEach(scale);onScroll()});states.forEach(s=>ro.observe(s.media));}
  else window.addEventListener('resize',()=>states.forEach(scale));
- if('IntersectionObserver'in window)new IntersectionObserver(es=>{inView=es[0].isIntersecting;sync()},{threshold:.1}).observe(track);
- else{inView=true;sync()}
+ if('IntersectionObserver'in window)new IntersectionObserver(es=>{
+  const before=inView;inView=es[0].isIntersecting;
+  if(inView&&!before){const s=states[active];if(s.failed&&Date.now()-s.failedAt>20000)s.failed=false;}
+  sync();
+ },{threshold:.1}).observe(track);
+ else{inView=true;}
  choose(0);
 })();
