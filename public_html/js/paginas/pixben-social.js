@@ -45,19 +45,19 @@
     index=(n+items.length)%items.length;refresh();
     const current=document.createElement('iframe');frame=current;current.className='pb-social-player';
     current.title='TikTok de PixBen: '+label();
-    current.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';current.allowFullscreen=true;
-    // Primero inicia sin reproducción; al recibir ready se silencia antes de play.
-    current.src=origin+'/player/v1/'+items[index].id+'?autoplay=0&controls=1&rel=0&description=0&music_info=0&loop=0';
-    fallback.hidden=false;loadButton.disabled=true;loadButton.textContent='Cargando…';
-    embed.hidden=false;embed.classList.add('is-loading');embed.replaceChildren(current);
+    current.allow='accelerometer; autoplay; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share';current.allowFullscreen=true;
+    // Mostrar el iframe de inmediato; usar los parámetros del ejemplo oficial de oEmbed.
+    current.src=origin+'/player/v1/'+items[index].id+'?embed_from=oembed&autoplay='+(!motion.matches&&!document.hidden&&visible?'1':'0')+'&muted=1&controls=1&rel=0&description=0&music_info=0&loop=0';
+    fallback.hidden=true;loadButton.disabled=true;loadButton.textContent='Cargando…';
+    embed.hidden=false;embed.classList.remove('is-loading');embed.replaceChildren(current);
     setStatus(label()+' · Cargando…');
     current.addEventListener('error',()=>{if(frame===current)showFallback('No se pudo abrir el reproductor.')},{once:true});
-    timeout=setTimeout(()=>{if(frame===current&&!ready)showFallback('TikTok no respondió. Reintenta o abre la publicación original.')},15000);
+    timeout=setTimeout(()=>{if(frame===current&&!ready){loadButton.disabled=false;setStatus(label()+' · Si ves el contenido, usa los controles del propio TikTok. Si está vacío o muestra un error, usa Recargar o Ver en TikTok.');}},12000);
   }
   window.addEventListener('message',event=>{
     if(!frame||event.origin!==origin||event.source!==frame.contentWindow)return;
     const d=event.data;if(!d||d['x-tiktok-player']!==true)return;
-    if(d.type==='onPlayerReady'){
+    if(d.type==='onPlayerReady'||(!ready&&['onStateChange','onCurrentTime','onImageChange'].includes(d.type))){
       clearTimeout(timeout);ready=true;muted=true;send('mute');
       embed.hidden=false;embed.classList.remove('is-loading');fallback.hidden=true;loadButton.disabled=false;
       refresh();sync();setStatus(label()+' · Audio silenciado al iniciar');
@@ -80,6 +80,8 @@
   $('play').addEventListener('click',()=>{if(!ready)return;manualPause=playing;autoBlocked=false;requestedPlay=!playing;send(playing?'pause':'play')});
   $('sound').addEventListener('click',()=>{if(ready)send(muted?'unMute':'mute')});
   loadButton.addEventListener('click',()=>showPlayer(index));
+  $('retry').addEventListener('click',()=>showPlayer(index));
+  document.addEventListener('securitypolicyviolation',e=>{if(e.blockedURI&&e.blockedURI.startsWith(origin)&&e.effectiveDirective==='frame-src')showFallback('La política de seguridad del sitio bloqueó el reproductor.');});
   items.forEach((item,i)=>{
     const b=document.createElement('button');b.type='button';b.textContent=(i+1)+' · '+(item.kind==='video'?'Video':'Fotos');
     b.setAttribute('aria-label','Abrir publicación '+(i+1)+': '+(item.kind==='video'?'video':'fotos'));

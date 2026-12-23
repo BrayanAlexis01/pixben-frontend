@@ -53,3 +53,7 @@
 .pb-social-stage iframe.pb-social-player{width:min(100%,340px);height:auto;aspect-ratio:9/16;min-height:0;max-height:640px}
 .pb-social-controls button:disabled{opacity:.55}
 .pb-social-fallback-actions button{min-height:40px}
+
+/* Mantener el iframe visible desde el inicio; los controles nativos no dependen de postMessage. */
+.pb-social-embed:not([hidden]){display:grid;place-items:center;min-height:0;background:#100d17;padding:8px;box-sizing:border-box}
+.pb-social-stage iframe.pb-social-player{display:block;width:min(100%,340px);height:auto;aspect-ratio:9/16;border:0;background:#100d17}
