@@ -28,3 +28,19 @@
 .pb-social-status{font-size:11px;line-height:1.5;color:#c6b6d2;margin:12px 2px 0;text-align:center}
 @media(max-width:800px){.pb-social-inner{grid-template-columns:1fr;width:calc(100% - 36px);gap:20px}.pb-social-copy h2{margin:14px 0}.pb-social-copy p{margin-bottom:16px}.pb-social-media{padding:10px}.pb-social-header{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.pb-social *{scroll-behavior:auto!important}}
+
+/* Las portadas locales permanecen visibles cuando TikTok no está disponible. */
+.pb-social-stage{display:block;min-height:0}
+.pb-social-fallback{width:100%;padding:12px;box-sizing:border-box}
+.pb-social-cover-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pb-social-cover-grid a{display:flex;position:relative;align-items:flex-end;overflow:hidden;isolation:isolate;min-height:170px;aspect-ratio:4/5;border-radius:12px;background:#39284a;text-decoration:none;color:#fff}
+.pb-social-cover-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.pb-social-cover-grid a:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 25%,rgba(15,9,25,.91));z-index:-1}
+.pb-social-cover-grid span{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:14px;font-size:clamp(12px,1.4vw,16px);font-weight:800;color:#fff;text-align:left}
+.pb-social-fallback-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px;padding-top:12px}
+.pb-social-fallback-actions a{display:inline-flex;gap:6px;align-items:center;color:#e8d2ff;text-decoration:none;font-size:13px;font-weight:750;padding:10px}
+.pb-social-embed{width:100%;min-width:0}
+.pb-social-embed[hidden],.pb-social-fallback[hidden]{display:none!important}
+.pb-social-embed:not([hidden]){min-height:260px}
+.pb-social-embed.is-loading{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
+@media(max-width:450px){.pb-social-fallback{padding:8px}.pb-social-cover-grid a{min-height:130px}.pb-social-cover-grid span{padding:9px}}

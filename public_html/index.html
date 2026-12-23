@@ -42,7 +42,7 @@
     <script src="js/pwa-premium.js?v=3" defer></script>
     <link href="css/header-global.css?v=2" rel="stylesheet">
     <link rel="stylesheet" href="css/accessibility.css?v=6">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/pixben-editorial.css?v=2"><script src="js/pixben-motion.js?v=1" defer></script><link rel="stylesheet" href="css/pixben-social.css?v=1"><script src="js/paginas/pixben-social.js?v=1" defer></script></head>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/pixben-editorial.css?v=2"><script src="js/pixben-motion.js?v=1" defer></script><link rel="stylesheet" href="css/pixben-social.css?v=2"><script src="js/paginas/pixben-social.js?v=2" defer></script></head>
     <body class="pb-editorial">
 
         <div class="pb-announcement">DISEÑA SIN LÍMITES <span>✦</span> ROPA Y ACCESORIOS PERSONALIZADOS <span>✦</span> <a href="htmls/personaliza.html">EMPIEZA AQUÍ</a></div><!-- HEADER -->
@@ -149,9 +149,16 @@
       <a class="pb-social-shop" href="htmls/productos.html">Explorar productos <span aria-hidden="true">→</span></a>
     </div>
     <div class="pb-social-media">
-      <div class="pb-social-header"><span><span class="pb-social-dot"></span> LO ÚLTIMO DE PIXBEN</span><span> TIKTOK / 01 </span></div>
+      <div class="pb-social-header"><span><span class="pb-social-dot"></span> LO ÚLTIMO DE PIXBEN</span><span> @PIXBENGRAFIC </span></div>
       <div id="pb-social-stage" class="pb-social-stage">
-        <div class="pb-social-placeholder"><i class="fa-brands fa-tiktok" aria-hidden="true"></i><p>Las últimas novedades de PixBen</p><button type="button" id="pb-social-load">Ver publicaciones</button></div>
+        <div class="pb-social-fallback" id="pb-social-fallback">
+          <div class="pb-social-cover-grid">
+            <a href="htmls/productos.html?coleccion=polos"><img src="imagensponsor/banners/banner-polos.webp" loading="lazy" decoding="async" alt=""><span>Polos personalizados <b aria-hidden="true">↗</b></span></a>
+            <a href="htmls/productos.html?coleccion=poleras"><img src="imagensponsor/banners/banner-poleras.webp" loading="lazy" decoding="async" alt=""><span>Poleras personalizadas <b aria-hidden="true">↗</b></span></a>
+          </div>
+          <div class="pb-social-fallback-actions"><a href="https://www.tiktok.com/@pixbengrafic" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> Ver videos en TikTok ↗</a><button type="button" id="pb-social-load">Cargar TikTok</button></div>
+        </div>
+        <div id="pb-social-embed" class="pb-social-embed" hidden></div>
       </div>
       <div id="pb-social-controls" class="pb-social-controls" hidden>
         <button id="pb-social-prev" type="button" aria-label="Video anterior">‹</button>

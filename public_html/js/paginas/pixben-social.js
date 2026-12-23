@@ -16,7 +16,10 @@
   // La vista de prueba permite probar enlaces reales sin cambiar archivos ni publicar datos.
   const testUrls=new URLSearchParams(location.search).getAll('pbvideo');
   const items=[...new Map((testUrls.length?testUrls:campaignUrls).map(parse).filter(Boolean).map(v=>[v.id,v])).values()].slice(0,10);
-  const stage=$('stage'),status=$('status'),controls=$('controls');
+  const stage=$('stage'),status=$('status'),controls=$('controls'),embed=$('embed'),fallback=$('fallback'),loadButton=$('load');
+  let profileScript=null, profileObserver=null, attempt=0;
+  function showFallback(message){clearTimeout(timeout);if(profileObserver)profileObserver.disconnect();embed.replaceChildren();embed.hidden=true;embed.classList.remove('is-loading');fallback.hidden=false;loadButton.disabled=false;loadButton.textContent='Reintentar TikTok';controls.hidden=true;loaded=false;frame=null;ready=false;setStatus(message)}
+  function revealEmbed(){embed.hidden=false;embed.classList.remove('is-loading');fallback.hidden=true;loadButton.disabled=false;}
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let frame=null, index=0, ready=false, muted=true, playing=false, visible=false, loaded=false, manualPause=false, timeout;
   function send(type){if(frame&&frame.contentWindow)frame.contentWindow.postMessage({'x-tiktok-player':true,type},origin)}
@@ -33,28 +36,43 @@
     frame.title='TikTok de PixBen '+(index+1)+' de '+items.length;
     frame.allow='autoplay; fullscreen';frame.allowFullscreen=true;
     frame.src=origin+'/player/v1/'+item.id+'?autoplay=0&controls=1&rel=0&description=0&music_info=0&loop=0';
-    stage.replaceChildren(frame);setStatus('Publicación '+(index+1)+' de '+items.length+' · Cargando…');
-    timeout=setTimeout(()=>{if(!ready)setStatus('Si no carga el reproductor, abre el video directamente en TikTok.')},12000);
+    embed.hidden=false;embed.classList.add('is-loading');fallback.hidden=false;embed.replaceChildren(frame);setStatus('Publicación '+(index+1)+' de '+items.length+' · Cargando…');
+    timeout=setTimeout(()=>{if(!ready)showFallback('El reproductor no respondió. Puedes ver los videos en TikTok o reintentar.')},12000);
   }
   function showProfile(){
+    const token=++attempt;
+    if(profileObserver)profileObserver.disconnect();
+    if(profileScript)profileScript.remove();
     const quote=document.createElement('blockquote');quote.className='tiktok-embed';
     quote.setAttribute('cite',profile);quote.dataset.uniqueId='pixbengrafic';quote.dataset.embedType='creator';quote.dataset.embedFrom='oembed';
     quote.style.maxWidth='720px';quote.style.minWidth='288px';
-    const block=document.createElement('section');const link=document.createElement('a');link.href=profile;link.target='_blank';link.rel='noopener noreferrer';link.textContent='@pixbengrafic';
-    block.append(link);quote.append(block);stage.replaceChildren(quote);
-    const script=document.createElement('script');script.src=origin+'/embed.js';script.async=true;
-    script.onerror=()=>setStatus('TikTok no está disponible en este navegador. Abre el perfil con el enlace.');
-    document.body.append(script);
-    setStatus('Publicaciones recientes de TikTok · En computadora, pasa el cursor sobre un video; en móvil, desliza.');
+    const block=document.createElement('section');const link=document.createElement('a');link.href=profile+'?refer=creator_embed';link.target='_blank';link.rel='noopener noreferrer';link.textContent='@pixbengrafic';
+    block.append(link);quote.append(block);
+    embed.hidden=false;embed.classList.add('is-loading');embed.replaceChildren(quote);
+    const fail=()=>{if(token===attempt)showFallback('TikTok no pudo cargar. Explora nuestras colecciones o abre los videos directamente en TikTok.')};
+    const observeFrame=()=>{
+      const iframe=embed.querySelector('iframe');
+      if(!iframe||iframe.dataset.pbObserved)return;
+      iframe.dataset.pbObserved='true';
+      iframe.addEventListener('load',()=>{if(token!==attempt||!iframe.isConnected)return;clearTimeout(timeout);profileObserver.disconnect();revealEmbed();setStatus('Publicaciones recientes · Si no se muestran, abre TikTok desde el enlace del perfil.')},{once:true});
+      iframe.addEventListener('error',fail,{once:true});
+    };
+    profileObserver=new MutationObserver(observeFrame);
+    profileObserver.observe(embed,{childList:true,subtree:true});
+    profileScript=document.createElement('script');profileScript.src=origin+'/embed.js';profileScript.async=true;
+    profileScript.onerror=fail;
+    document.body.append(profileScript);
+    timeout=setTimeout(fail,12000);
+    setStatus('Cargando publicaciones de TikTok…');
   }
-  function load(){if(loaded)return;loaded=true;items.length?showPlayer(0):showProfile()}
+  function load(){if(loaded)return;loaded=true;loadButton.disabled=true;loadButton.textContent='Cargando…';items.length?showPlayer(0):showProfile()}
   window.addEventListener('message',event=>{
     if(!frame||event.origin!==origin||event.source!==frame.contentWindow)return;
     const d=event.data;if(!d||d['x-tiktok-player']!==true)return;
-    if(d.type==='onPlayerReady'){clearTimeout(timeout);ready=true;send('mute');sync();setStatus('Publicación '+(index+1)+' de '+items.length+' · Audio silenciado al iniciar')}
+    if(d.type==='onPlayerReady'){clearTimeout(timeout);ready=true;revealEmbed();send('mute');sync();setStatus('Publicación '+(index+1)+' de '+items.length+' · Audio silenciado al iniciar')}
     if(d.type==='onMute'&&typeof d.value==='boolean'){muted=d.value;soundLabel()}
     if(d.type==='onStateChange'){playing=d.value===1;playLabel();if(d.value===0&&visible&&!document.hidden&&!manualPause&&!reduce)showPlayer(index+1)}
-    if(d.type==='onPlayerError')setStatus('No se pudo reproducir automáticamente. Usa Reproducir o Ver en TikTok.');
+    if(d.type==='onPlayerError')showFallback('El reproductor no está disponible. Abre el video directamente en TikTok o reintenta.');
   });
   $('prev').addEventListener('click',()=>showPlayer(index-1));
   $('next').addEventListener('click',()=>showPlayer(index+1));
@@ -63,7 +81,7 @@
   $('load').addEventListener('click',()=>{visible=true;load()});
   document.addEventListener('visibilitychange',sync);
   if('IntersectionObserver'in window){
-    const observer=new IntersectionObserver(entries=>{for(const e of entries){visible=e.isIntersecting;if(visible&&!reduce)load();sync()}},{threshold:.15});
+    const observer=new IntersectionObserver(entries=>{for(const e of entries){visible=e.isIntersecting;if(visible&&!reduce&&attempt===0&&!loaded)load();sync()}},{threshold:.15});
     observer.observe(stage);
   }
 })();
