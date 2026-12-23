@@ -57,15 +57,20 @@
 }
 @media(prefers-reduced-motion:reduce){#pixben-social *{scroll-behavior:auto!important;transition:none!important}}
 
-/* Mobile preview mode: no broken cross-origin iframe or duplicated controls. */
-#pixben-social .pb-social-mobile-open{display:none}
+
+/* Stable 325 x 578 internal viewport, no scaling at standard phone widths. */
+#pixben-social .pb-social-media{max-width:325px;aspect-ratio:325/578}
+#pixben-social .pb-social-frame iframe{position:absolute!important;top:0!important;left:0!important;width:325px!important;height:578px!important;min-width:325px!important;min-height:578px!important;max-width:none!important;max-height:none!important;transform:scale(var(--pb-scale,1))!important;transform-origin:0 0!important}
+#pixben-social .pb-social-card{width:100%;min-width:0}
+#pixben-social .pb-social-cover{z-index:1}
+#pixben-social .pb-social-cover button{min-height:60px}
+#pixben-social .pb-social-feedback{overflow-wrap:anywhere}
 @media(max-width:600px){
+ #pixben-social .pb-social-wrap{width:calc(100% - 24px);max-width:420px}
+ #pixben-social .pb-social-card{padding:8px}
  #pixben-social .pb-social-track{grid-auto-columns:100%;gap:12px}
- #pixben-social .pb-social-card{max-width:100%}
- #pixben-social .pb-social-media{width:100%;max-width:325px;aspect-ratio:9/14}
+ #pixben-social .pb-social-media{max-width:325px;aspect-ratio:325/578}
  #pixben-social .pb-social-card-foot{justify-content:space-between}
- #pixben-social .pb-social-cover button{display:none}
- #pixben-social .pb-social-mobile-open{display:grid;place-items:center;width:62px;height:62px;border:1px solid #ffffffaa;border-radius:50%;background:#f5eaffeb;color:#482b65;font-size:20px;box-shadow:0 4px 20px #13092155}
- #pixben-social .pb-social-mobile-open:focus-visible{outline:3px solid #fff;outline-offset:4px}
- #pixben-social .pb-social-reload{display:none}
+ #pixben-social .pb-social-reload{width:44px;height:44px}
+ #pixben-social .pb-social-original{min-height:44px}
 }

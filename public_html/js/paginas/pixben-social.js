@@ -15,18 +15,20 @@
   ['7693694466573602049','photo','imagen/catalogo/bolso-06.webp'],
   ['7681061616540011794','photo','imagensponsor/banners/banner-film.webp']
  ].map(([id,kind,poster])=>({id,kind,poster,url:origin+'/@pixbengrafic/'+kind+'/'+id}));
- const track=$('track'),motion=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width: 600px)');
+ const track=$('track'),motion=matchMedia('(prefers-reduced-motion: reduce)');
  let active=0,inView=false,pageActive=true,scrollTimer,leaveTimer,scrollLock=0;
  const states=[];
  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e};
  const glyph=name=>{const i=make('i','fa-solid '+name);i.setAttribute('aria-hidden','true');return i};
  const send=(s,type)=>{if(s.frame?.contentWindow)s.frame.contentWindow.postMessage({'x-tiktok-player':true,type},origin)};
  const feedback=(s,text)=>s.feedback.textContent=text;
+ function size(s){const width=s.media.clientWidth;if(width>0)s.media.style.setProperty('--pb-scale',String(Math.min(1,width/325)));}
+ function startSilently(s){if(!s.ready||s.initialized)return;s.initialized=true;send(s,'mute');if(visible(s)&&(!motion.matches||s.explicit))send(s,'play');}
  function horizontal(s){const a=track.getBoundingClientRect(),b=s.card.getBoundingClientRect();return b.width>0&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>b.width*.5}
  function visible(s){return pageActive&&inView&&!document.hidden&&horizontal(s)}
- function setCover(s,text){s.cover.hidden=false;s.holder.hidden=true;s.note.textContent=mobile.matches?'Portada de PixBen · Abrir en TikTok':text}
+ function setCover(s,text){s.cover.hidden=false;s.holder.hidden=true;s.note.textContent=text}
  function destroy(s,text='Portada de PixBen · Toca para abrir'){
-  clearTimeout(s.timer);s.frame=null;s.ready=false;s.loaded=false;s.playing=false;s.played=false;s.pausedBySite=false;
+  clearTimeout(s.timer);s.frame=null;s.ready=false;s.loaded=false;s.playing=false;s.played=false;s.pausedBySite=false;s.initialized=false;
   s.holder.replaceChildren();setCover(s,text);
  }
  function fail(s,text){s.failed=true;destroy(s,'Portada de PixBen · Toca para reintentar');feedback(s,text)}
@@ -36,39 +38,39 @@
  }
  function pause(s){if(s.frame&&s.ready){s.pausedBySite=true;send(s,'pause')}}
  function load(s,explicit=false){
-  if(mobile.matches||s.frame||(!explicit&&!visible(s)))return;
+  if(s.frame||(!explicit&&!visible(s)))return;
   states.forEach(x=>{if(x!==s&&x.frame)destroy(x)});
-  s.failed=false;s.ready=false;s.loaded=false;s.playing=false;s.played=false;s.pausedBySite=false;s.explicit=explicit;
+  s.failed=false;s.ready=false;s.loaded=false;s.playing=false;s.played=false;s.pausedBySite=false;s.explicit=explicit;s.initialized=false;
   feedback(s,'Cargando TikTok…');
   const f=make('iframe');s.frame=f;f.title='Publicación de PixBen en TikTok '+(s.index+1);
   f.width='325';f.height='578';
-  f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';f.allowFullscreen=true;
+  f.allow='accelerometer; autoplay; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share';f.allowFullscreen=true;
   f.referrerPolicy='strict-origin-when-cross-origin';
   // Use TikTok's own play and audio controls. Do not intercept its user gestures.
-  f.src=origin+'/player/v1/'+s.item.id+'?embed_from=oembed&autoplay='+(!motion.matches&&!document.hidden?'1':'0')+'&muted=1&controls=1&music_info=0&description=0&rel=0&loop=0';
+  f.src=origin+'/player/v1/'+s.item.id+'?embed_from=oembed&autoplay=0&force_muted=0&volume_control=1&controls=1&music_info=0&description=0&rel=0&loop=0';
   f.addEventListener('load',()=>{
    if(s.frame!==f)return;
    s.loaded=true;reveal(s);
    if(!s.ready)feedback(s,'Si no comienza, usa los controles del video o recarga.');
   });
   f.addEventListener('error',()=>{if(s.frame===f)fail(s,'No se pudo cargar TikTok.');},{once:true});
-  s.holder.hidden=false;s.cover.hidden=true;s.holder.replaceChildren(f);
+  s.holder.hidden=false;s.cover.hidden=true;s.holder.replaceChildren(f);size(s);
   s.timer=setTimeout(()=>{
    if(s.frame!==f||s.ready)return;
    if(!s.loaded)fail(s,'TikTok no respondió. Puedes reintentar.');
-   else{reveal(s);feedback(s,'Si el contenido no aparece, pulsa recargar o abre TikTok.');}
+   else{reveal(s);feedback(s,'Usa los controles de TikTok. Si no aparece el contenido, pulsa recargar.');}
   },12000);
  }
  function sync(){
   clearTimeout(leaveTimer);
   const s=states[active];if(!s)return;
-  if(mobile.matches)return;
   if(!visible(s)){
    pause(s);
    if(s.frame)leaveTimer=setTimeout(()=>{if(!visible(s)&&s.frame&&!s.ready)destroy(s)},1200);
    return;
   }
   if(!s.frame&&!s.failed&&!s.manualPause&&!motion.matches)load(s);
+  else if(s.frame&&s.ready&&!s.initialized){startSilently(s)}
   else if(s.frame&&s.ready&&s.pausedBySite&&!s.manualPause&&!motion.matches){s.pausedBySite=false;send(s,'play')}
  }
  function choose(i,scroll=false,explicit=false){
@@ -86,16 +88,15 @@
   }
   if(explicit&&horizontal(s)&&!s.frame)load(s,true);else sync();
  }
- function retry(s){if(mobile.matches)return;if(s.frame)destroy(s);s.failed=false;s.manualPause=false;choose(s.index,false,true)}
+ function retry(s){if(s.frame)destroy(s);s.failed=false;s.manualPause=false;choose(s.index,false,true)}
  items.forEach((item,index)=>{
   const card=make('article','pb-social-card'),media=make('div','pb-social-media');
   const cover=make('div','pb-social-cover'),holder=make('div','pb-social-frame');holder.hidden=true;
   const img=make('img','pb-social-cover-img');img.src=item.poster;img.alt='';img.loading='lazy';img.decoding='async';
   const label=make('span','pb-social-cover-label',item.kind==='video'?'Video':'Fotos');
   const open=make('button');open.type='button';open.setAttribute('aria-label','Abrir publicación '+(index+1));open.append(glyph('fa-play'));
-  const mobileOpen=make('a','pb-social-mobile-open');mobileOpen.href=item.url;mobileOpen.target='_blank';mobileOpen.rel='noopener noreferrer';mobileOpen.setAttribute('aria-label','Ver publicación '+(index+1)+' en TikTok');mobileOpen.append(glyph('fa-play'));
   const note=make('small','','Portada de PixBen · Toca para abrir');
-  cover.append(img,label,open,mobileOpen,note);media.append(holder,cover);
+  cover.append(img,label,open,note);media.append(holder,cover);
   const foot=make('div','pb-social-card-foot'),meta=make('span','pb-social-meta'),actions=make('div','pb-social-actions');
   meta.append(glyph(item.kind==='video'?'fa-video':'fa-images'),document.createTextNode(item.kind==='video'?'Video':'Fotos'));
   const reload=make('button','pb-social-reload');reload.type='button';reload.setAttribute('aria-label','Recargar publicación '+(index+1));reload.title='Recargar publicación';reload.append(glyph('fa-rotate-right'));
@@ -114,7 +115,7 @@
   const d=event.data;
   if(!s.ready&&['onPlayerReady','onImageChange','onCurrentTime','onStateChange'].includes(d.type)){
    clearTimeout(s.timer);s.ready=true;reveal(s);feedback(s,'');
-   if(!visible(s))pause(s);
+   if(!visible(s))pause(s);else startSilently(s);
   }
   if(d.type==='onStateChange'){
    const was=s.playing;s.playing=d.value===1;
@@ -139,18 +140,14 @@
   sync();
  },150)}
  track.addEventListener('scroll',onScroll,{passive:true});
- window.addEventListener('resize',onScroll,{passive:true});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)states.forEach(pause);else sync()});
+ window.addEventListener('resize',()=>{states.forEach(size);onScroll()},{passive:true});
+ if('ResizeObserver'in window){const observer=new ResizeObserver(()=>states.forEach(size));states.forEach(s=>observer.observe(s.media));}
+ states.forEach(size);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){states.forEach(s=>{if(s.frame&&!s.ready)destroy(s);else pause(s)})}else sync()});
  window.addEventListener('pagehide',()=>{pageActive=false;states.forEach(s=>{if(s.frame)destroy(s)})});
  window.addEventListener('pageshow',()=>{pageActive=true;sync()});
  motion.addEventListener?.('change',()=>{if(motion.matches)pause(states[active]);else sync()});
- function applyMode(){
-  $('hint').textContent=mobile.matches?'Desliza · abre las publicaciones en TikTok':'Desliza para descubrir más';
-  states.forEach(s=>{if(mobile.matches){if(s.frame)destroy(s);else setCover(s,'');feedback(s,'');}else if(!s.frame){setCover(s,'Portada de PixBen · Toca para abrir');}});
-  if(!mobile.matches)sync();
- }
- mobile.addEventListener?.('change',applyMode);
  if('IntersectionObserver'in window)new IntersectionObserver(es=>{inView=es[0].isIntersecting;sync()},{threshold:.1}).observe(track);
  else inView=true;
- applyMode();choose(0);
+ choose(0);
 })();
