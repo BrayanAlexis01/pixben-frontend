@@ -44,3 +44,12 @@
 .pb-social-embed:not([hidden]){min-height:260px}
 .pb-social-embed.is-loading{position:absolute;inset:0;opacity:0;pointer-events:none;overflow:hidden}
 @media(max-width:450px){.pb-social-fallback{padding:8px}.pb-social-cover-grid a{min-height:130px}.pb-social-cover-grid span{padding:9px}}
+
+/* Selector de publicaciones originales, disponible incluso si el iframe falla. */
+.pb-social-posts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.pb-social-posts:empty{display:none}
+.pb-social-posts button{padding:8px 11px;min-height:36px}
+.pb-social-posts button[aria-current="true"]{background:#e9d7ff;color:#301745;border-color:#e9d7ff;font-weight:800}
+.pb-social-stage iframe.pb-social-player{width:min(100%,340px);height:auto;aspect-ratio:9/16;min-height:0;max-height:640px}
+.pb-social-controls button:disabled{opacity:.55}
+.pb-social-fallback-actions button{min-height:40px}

@@ -1,9 +1,3 @@
-# PixBen Social - prueba
+# PixBen Social
 
-Sección después de productos destacados. Perfil oficial por defecto; TikTok controla la reproducción de las publicaciones recientes (hover escritorio, en pantalla móvil).
-
-Para probar la playlist personalizada, abre la portada de esta rama con `?pbvideo=URL_COMPLETA&pbvideo=OTRA_URL_COMPLETA#pixben-social` usando URLs públicas de @pixbengrafic codificadas con encodeURIComponent. Para fijarlas, añádelas a campaignUrls en public_html/js/paginas/pixben-social.js.
-
-La playlist usa un iframe oficial, mute y play después de onPlayerReady, pausa fuera de pantalla y navegación secuencial. Respeta movimiento reducido. La reproducción depende de TikTok y del navegador. No hay cambios de backend, almacenamiento, ni integración de Display API ni gestión administrativa aún. CSP permite solo el script oficial embed.js y frames de www.tiktok.com.
-
-Antes de fusionar: comprobar vista previa de Netlify, reproducción perfil/playlist en escritorio/móvil, bloqueo de cookies/terceros y que carrito, login, catálogo y PWA siguen funcionando. La publicación automática requiere aprobación y OAuth de TikTok.
+Seis publicaciones oficiales de @pixbengrafic: un video y cinco carruseles de fotos. Se configuraron las URLs facilitadas por el propietario en public_html/js/paginas/pixben-social.js. El reproductor oficial usa un iframe por publicación; el selector y las flechas permiten cambiar de publicación y el enlace abre el original. Inicia silenciado mediante postMessage después de onPlayerReady. La reproducción automática depende del navegador y de TikTok; si falla, queda la alternativa local y la navegación. Los carruseles de fotos admiten navegación desde el reproductor oficial; su audio puede finalizar y pasar al siguiente post. Sin sincronización automática ni cambios de backend. Verificar la reproducción real en Chrome y móvil antes de considerar la integración validada.
