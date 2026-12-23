@@ -56,3 +56,16 @@
  #pixben-social .pb-social-original{min-height:42px}
 }
 @media(prefers-reduced-motion:reduce){#pixben-social *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Mobile preview mode: no broken cross-origin iframe or duplicated controls. */
+#pixben-social .pb-social-mobile-open{display:none}
+@media(max-width:600px){
+ #pixben-social .pb-social-track{grid-auto-columns:100%;gap:12px}
+ #pixben-social .pb-social-card{max-width:100%}
+ #pixben-social .pb-social-media{width:100%;max-width:325px;aspect-ratio:9/14}
+ #pixben-social .pb-social-card-foot{justify-content:space-between}
+ #pixben-social .pb-social-cover button{display:none}
+ #pixben-social .pb-social-mobile-open{display:grid;place-items:center;width:62px;height:62px;border:1px solid #ffffffaa;border-radius:50%;background:#f5eaffeb;color:#482b65;font-size:20px;box-shadow:0 4px 20px #13092155}
+ #pixben-social .pb-social-mobile-open:focus-visible{outline:3px solid #fff;outline-offset:4px}
+ #pixben-social .pb-social-reload{display:none}
+}
