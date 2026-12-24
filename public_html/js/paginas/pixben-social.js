@@ -1,6 +1,5 @@
 /* PixBen Social — one native player, no external play/mute duplicates.
-   Covers are local editorial images, not claimed to be TikTok thumbnails.
-   Replace poster paths with actual exported post covers when available. */
+   Build-time public cover metadata is optional; local editorial images remain the fallback. */
 (() => {
  'use strict';
  const root=document.getElementById('pixben-social');
@@ -26,7 +25,7 @@
  function startSilently(s){if(!s.ready||s.initialized)return;s.initialized=true;send(s,'mute');if(visible(s)&&(!motion.matches||s.explicit))send(s,'play');}
  function horizontal(s){const a=track.getBoundingClientRect(),b=s.card.getBoundingClientRect();return b.width>0&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>b.width*.5}
  function visible(s){return pageActive&&inView&&!document.hidden&&horizontal(s)}
- function setCover(s,text){s.cover.hidden=false;s.holder.hidden=true;s.note.textContent=text}
+ function setCover(s,text){s.cover.hidden=false;s.holder.hidden=true;s.note.textContent=s.realCover?text.replace('Portada de PixBen','Vista previa de TikTok'):text}
  function destroy(s,text='Portada de PixBen · Toca para abrir'){
   clearTimeout(s.timer);s.frame=null;s.ready=false;s.loaded=false;s.playing=false;s.played=false;s.pausedBySite=false;s.initialized=false;
   s.holder.replaceChildren();setCover(s,text);
@@ -110,10 +109,23 @@
   const original=make('a','pb-social-original','Ver en TikTok ↗');original.href=item.url;original.target='_blank';original.rel='noopener noreferrer';
   const msg=make('p','pb-social-feedback');msg.setAttribute('aria-live','polite');
   actions.append(reload,original);foot.append(meta,actions);card.append(media,foot,msg);track.append(card);
-  const s={item,index,card,media,cover,holder,note,feedback:msg,frame:null,ready:false,loaded:false,playing:false,played:false,manualPause:false,pausedBySite:false,failed:false};states.push(s);
+  const s={item,index,card,media,cover,holder,note,posterImage:img,realCover:false,feedback:msg,frame:null,ready:false,loaded:false,playing:false,played:false,manualPause:false,pausedBySite:false,failed:false};states.push(s);
   open.addEventListener('click',()=>retry(s));reload.addEventListener('click',()=>retry(s));
+  img.addEventListener('error',()=>{if(s.realCover){s.realCover=false;cover.classList.remove('is-original');note.textContent=note.textContent.replace('Vista previa de TikTok','Portada de PixBen');img.src=item.poster;}});
   const dot=make('button','pb-social-dot');dot.type='button';dot.setAttribute('aria-label','Ir a publicación '+(index+1));dot.title='Publicación '+(index+1);dot.addEventListener('click',()=>choose(index,true,true));dots.push(dot);$('dots').append(dot);
  });
+ async function loadOriginalCovers(){
+  try{
+   const r=await fetch('imagensponsor/social/manifest.json?v=12',{cache:'no-cache'});if(!r.ok)return;
+   const data=await r.json();
+   states.forEach(s=>{
+    const path=data.covers?.[s.item.id];
+    if(typeof path!=='string'||!/^imagensponsor\/social\/\d{19}-[a-f0-9]{12}\.(jpg|png|webp|gif)$/.test(path)||!path.includes('/'+s.item.id+'-'))return;
+    s.realCover=true;s.cover.classList.add('is-original');s.note.textContent=s.note.textContent.replace('Portada de PixBen','Vista previa de TikTok');s.posterImage.src=path;
+   });
+  }catch{/* No network or metadata: preserve the existing covers. */}
+ }
+ loadOriginalCovers();
  $('arrows').hidden=false;$('pagination').hidden=false;
  $('prev').addEventListener('click',()=>choose(active-1,true,true));
  $('next').addEventListener('click',()=>choose(active+1,true,true));

@@ -1,7 +1,7 @@
 [build]
   base = "public_html"
   publish = "."
-  command = ""
+  command = "node ../scripts/refresh-social-covers.mjs || echo Social-covers-fallback"
 
 [[headers]]
   for = "/service-worker.js"

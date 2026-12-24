@@ -125,3 +125,16 @@
  #pixben-social .pb-social-media-nav .pb-social-inside-next{right:4px}
 }
 @media(prefers-reduced-motion:reduce){#pixben-social *{transition:none!important;scroll-behavior:auto!important}}
+
+/* Real post covers when the public metadata is available. */
+#pixben-social .pb-social-cover-img{transition:transform .45s cubic-bezier(.2,.7,.25,1);object-position:center}
+#pixben-social .pb-social-cover.is-original .pb-social-cover-img{object-fit:contain;background:#170f21}
+#pixben-social .pb-social-cover::before{background:linear-gradient(180deg,#140c2142,transparent 24%,transparent 62%,#170f23ab)}
+#pixben-social .pb-social-cover button{width:56px;height:56px;min-height:56px;background:#f7eff9ed;transition:transform .2s,background .2s}
+#pixben-social .pb-social-cover button:active{transform:scale(.95)}
+#pixben-social .pb-social-cover small{font-weight:650}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ #pixben-social .pb-social-cover:not(.is-original):hover .pb-social-cover-img{transform:scale(1.045)}
+ #pixben-social .pb-social-cover:hover button{transform:scale(1.06);background:#fff}
+}
+@media(prefers-reduced-motion:reduce){#pixben-social .pb-social-cover-img,#pixben-social .pb-social-cover button{transition:none!important}}
